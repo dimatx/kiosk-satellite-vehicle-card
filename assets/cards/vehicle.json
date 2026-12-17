@@ -30,8 +30,8 @@
   "sub_text": "=!configured ? '' : status_text != '' ? detail_text : ''",
   "headline_color": "=!configured ? skin.muted : status_text != '' ? status_color : skin.text",
   "title_text": "=(config.vehicle_name ?? '') != '' ? config.vehicle_name : 'Vehicle'",
-  "ring_size": "=size.disc * 1.6",
-  "ring_text_size": "=size.name * 1.05",
+  "ring_size": "=size.disc * 2",
+  "ring_text_size": "=size.name * 0.86",
   "columns": "=config.grid_options.columns ?? 12",
   "tiny": "=columns <= 2"
  },

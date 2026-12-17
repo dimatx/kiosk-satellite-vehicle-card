@@ -364,8 +364,10 @@ test("the popup summarises battery, charging and range", () => {
   const ring = blocks(summaryBox).find((b) => b.type === "arc");
   assert.equal(evaluate(ring.value, scope), 0.75);
   assert.equal(evaluate(ring.color, scope), "#4caf50");
-  assert.equal(scope.ring_size, 64);
-  assert.ok(Math.abs(scope.ring_text_size - 16.8) < 1e-9);
+  // The ring leaves room for "100%" inside its 7dp stroke.
+  assert.equal(scope.ring_size, 80);
+  assert.ok(Math.abs(scope.ring_text_size - 13.76) < 1e-9);
+  assert.ok(scope.ring_text_size * 3.6 < scope.ring_size - 2 * 7);
 });
 
 test("the charging switch has one static button for each state", () => {

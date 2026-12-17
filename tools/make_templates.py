@@ -60,8 +60,8 @@ COMMON_LETS = {
 }
 
 RING_LETS = {
-    "ring_size": "=size.disc * 1.6",
-    "ring_text_size": "=size.name * 1.05",
+    "ring_size": "=size.disc * 2",
+    "ring_text_size": "=size.name * 0.86",
 }
 
 
