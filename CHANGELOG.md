@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Redrawn plugin icon. Shorter README and card descriptions.
+
 ## 0.2.1
 
 - The README follows the other Kiosk Satellite cards: a hero image, a short intro, install and set-up steps, and tables for what it shows, the settings and the layout. Examples and test data use generic car names.

@@ -4,7 +4,7 @@
   <img src="docs/vehicle-readme-hero.png" width="800" alt="Vehicle cards: a Tesla charging at 71% in green, a Honda at 75% and a van at 22% in amber, beside the popup with the lock, frunk, trunk, flash and honk tiles, a charging toggle, a climate row and charge limit and current steppers.">
 </p>
 
-Your Home Assistant car at a glance: a calm battery ring on the tile, and a compact popup with the trip, charging and the controls you use on the wall. Works with any car Home Assistant can see. **Requires Kiosk Satellite 2026.12.18 or newer.**
+Your Home Assistant car at a glance: a battery ring on the tile, and a popup with the trip, charging and controls. Works with any car Home Assistant can see. **Requires Kiosk Satellite 2026.12.18 or newer.**
 
 ## Install
 
@@ -15,69 +15,68 @@ Or add `https://github.com/dimatx/kiosk-satellite-vehicle-card` under **Settings
 ## Set up
 
 1. In the dashboard editor, choose **Add card → Vehicle**.
-2. Type the **Vehicle name** and pick the **Battery level** entity. That is all the tile needs.
-3. Pick the entities for the roles your car has: charging, the charge limit, lock, climate and so on. A role left blank hides its control.
+2. Enter the **Vehicle name** and pick the **Battery level** entity. That is all the tile needs.
+3. Pick entities for the roles your car has: charging, charge limit, lock, climate and so on. A blank role hides its control.
 
-Every entity is picked explicitly, so two cars on one Home Assistant never collide. The examples below are from Home Assistant's Tesla Fleet integration for a car named `Tesla`; your entity IDs depend on your integration.
+Each entity is picked explicitly, so two cars never collide. Examples use Home Assistant's Tesla Fleet integration for a car named `Tesla`; your entity IDs will differ.
 
 ## What it shows
 
-The tile is the ring with its percentage inside, and the vehicle name. Nothing else: the ring says the rest.
+The tile is the ring, its percentage and the vehicle name.
 
 | Ring | Meaning |
 | --- | --- |
 | Green | 50% or more |
 | Amber | 10% to 49% |
 | Red | Under 10% |
-| Breathing, with a light growing through the stretch still to charge | Charging. The motion runs only while charging, so an idle card draws no frames. |
+| Animated | Charging. Idle cards draw no frames. |
 
 Tap the tile for the popup:
 
 | Part | What it does |
 | --- | --- |
-| **Summary** | The trip while you are driving, otherwise a notable status such as **Charge complete** or **No power** and the time left, such as **1 h 20 min to 80%**. |
-| **Control tiles** | Lock, frunk, trunk, flash and honk. The lock tile shows **Locked** or **Unlocked**; open frunk and trunk tiles turn amber. |
-| **Charging** | The skin's toggle. While charging, a line under it shows power, rate, energy added, voltage and current, each in the entity's own unit. |
-| **Climate** | The skin's toggle, the inside temperature and a minus and plus stepper for the target. |
-| **Charge limit and current** | Rows with the same minus and plus stepper, one step of the entity per tap, stopping at its own limits. |
+| **Summary** | The trip while driving, otherwise a notable status such as **Charge complete** or **No power** with the time left, such as **1 h 20 min to 80%**. |
+| **Control tiles** | Lock, frunk, trunk, flash and honk. Open frunk and trunk tiles turn amber. |
+| **Charging** | A toggle. While charging, a line shows power, rate, energy added, voltage and current. |
+| **Climate** | A toggle, the inside temperature and a minus and plus stepper for the target. |
+| **Charge limit and current** | Minus and plus steppers that follow the entity's own step and limits. |
 
-The popup shows only what you set up. Every action asks for confirmation first (lock, charging, climate power, frunk, trunk, flash, honk); only the steppers act on a tap.
+The popup shows only what you set up. Every action asks for confirmation except the steppers.
 
 ## Settings
 
 | Setting | Example (Tesla) | What it does |
 | --- | --- | --- |
-| **Vehicle name** | `Tesla` | Shown on the tile and in confirmation questions. Defaults to **Vehicle**. |
-| **Battery level** | `sensor.tesla_battery_level` | The ring and its percentage. The card is set up once this is picked. A `sensor` or `number` in %. |
-| **Range** | `sensor.tesla_battery_range` | Kept so cards that set it keep working; not shown yet. |
-| **Charging state** | `sensor.tesla_charging` | Runs the charging animation. Understands `starting`, `charging`, `stopped`, `complete`, `disconnected` and `no_power`, plus `on` and `off` from switches and binary sensors. |
-| **Time to full charge** | `sensor.tesla_time_to_full_charge` | A timestamp, or a number of hours (minutes or seconds by the entity's unit). Reads **1 h 20 min to 80%** with a charge limit, otherwise **Full in 1 h 20 min**. Ignored when not charging or in the past. |
-| **Trip or arrival** | `sensor.tesla_arrival_eta` | The popup summary while you are driving. Its text is shown as it is, such as `Home 6:42 PM`; a timestamp or a number of minutes (hours with a unit of `h`) becomes **Arrives in 14 min**. `unknown`, `unavailable`, `none`, `No ETA` and `N/A` mean no trip. |
-| **Location** | `device_tracker.tesla` | Optional. The trip only shows while the car is not `home`, so a sensor that keeps its last value stays quiet when parked. A charging car is never driving. |
+| **Vehicle name** | `Tesla` | Shown on the tile and in confirmations. Defaults to **Vehicle**. |
+| **Battery level** | `sensor.tesla_battery_level` | The ring and percentage. A `sensor` or `number` in %. |
+| **Range** | `sensor.tesla_battery_range` | Reserved; not shown yet. |
+| **Charging state** | `sensor.tesla_charging` | Drives the charging animation. Understands `starting`, `charging`, `stopped`, `complete`, `disconnected` and `no_power`, plus `on` and `off`. |
+| **Time to full charge** | `sensor.tesla_time_to_full_charge` | A timestamp, or hours (minutes or seconds by unit). Reads **1 h 20 min to 80%** with a charge limit, otherwise **Full in 1 h 20 min**. Hidden when not charging. |
+| **Trip or arrival** | `sensor.tesla_arrival_eta` | The summary while driving. Text shows as is, such as `Home 6:42 PM`; a timestamp or minutes becomes **Arrives in 14 min**. `unknown`, `unavailable`, `none`, `No ETA` and `N/A` mean no trip. |
+| **Location** | `device_tracker.tesla` | Optional. The trip shows only while the car is not `home`. A charging car is never driving. |
 | **Charging switch** | `switch.tesla_charge` | The popup's charging toggle. |
-| **Charge limit** | `number.tesla_charge_limit` | A `number` gets the stepper, using its own min, max and step. A `sensor` shows as read-only text. |
-| **Charge current limit** | `number.tesla_charge_current` | Same, with its own step and unit (A). |
-| **Charger power**, **Charge rate**, **Energy added**, **Charger voltage**, **Charger current** | `sensor.tesla_charger_power` … | The charging line under the toggle, such as `11.5 kW · 12 mph · 28.7 kWh`. |
+| **Charge limit** | `number.tesla_charge_limit` | A `number` gets a stepper with its own min, max and step. A `sensor` is read-only text. |
+| **Charge current limit** | `number.tesla_charge_current` | Same, in A. |
+| **Charger power**, **Charge rate**, **Energy added**, **Charger voltage**, **Charger current** | `sensor.tesla_charger_power` … | The line under the charging toggle, such as `11.5 kW · 12 mph · 28.7 kWh`. |
 | **Lock** | `lock.tesla_lock` | The lock tile. |
-| **Climate** | `climate.tesla_climate` | The climate row. The stepper adds or subtracts the entity's `target_temp_step` in its own units; it does not convert between Celsius and Fahrenheit (the Tesla integration reports Fahrenheit). |
-| **Frunk**, **Trunk** | `cover.tesla_frunk` | A `cover` opens or closes by its state; a `button` only opens. |
-| **Flash lights**, **Honk horn** | `button.tesla_flash_lights` | Presses the button, after asking. |
+| **Climate** | `climate.tesla_climate` | The climate row. The stepper uses the entity's `target_temp_step` and units; it does not convert °C and °F. |
+| **Frunk**, **Trunk** | `cover.tesla_frunk` | A `cover` opens and closes; a `button` only opens. |
+| **Flash lights**, **Honk horn** | `button.tesla_flash_lights` | Presses the button. |
 
 ## Layout
 
 | Card size | Shows |
 | --- | --- |
-| 5 to 12 columns | The ring beside the name. Two rows tall gives a bigger ring and name. |
-| 5 to 12 columns, one row | A compact line: a small ring and the name. |
+| 5 to 12 columns | The ring beside the name; two rows tall makes both larger. One row is a compact line. |
 | 3 to 4 columns | The ring over the name. |
 | 2 columns | The ring and its percentage. |
 | 1 column | A bare ring. |
 
-The ring shrinks with the card so it never overflows. Use **Size** in the editor to adjust.
+The ring scales with the card. Use **Size** in the editor to adjust.
 
 ## Privacy
 
-Uses your kiosk's Home Assistant connection to read entities and, when you confirm an action, to call Home Assistant services. Sends no data elsewhere and stores nothing. Not affiliated with Tesla or any car maker.
+Uses your kiosk's Home Assistant connection to read entities and, after you confirm, call services. Sends and stores nothing elsewhere. Not affiliated with Tesla or any car maker.
 
 ## Development
 

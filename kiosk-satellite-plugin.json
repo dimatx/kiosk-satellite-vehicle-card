@@ -4,10 +4,10 @@
   "id": "ks-vehicle-card",
   "name": "Vehicle card",
   "icon": "icon.png",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.18",
-  "description": "A Home Assistant car on your dashboard: battery, charging and range at a glance.",
+  "description": "Battery, charging and controls for your Home Assistant car.",
   "author": "dimatx",
   "license": "MIT",
   "capabilities": [
@@ -18,7 +18,7 @@
       {
         "key": "vehicle",
         "name": "Vehicle",
-        "description": "Battery, charging and range at a glance, with controls for your car.",
+        "description": "Battery and charging at a glance, with car controls.",
         "icon": "mdi:car-electric",
         "group": "controls",
         "template": "cards/vehicle.json",
