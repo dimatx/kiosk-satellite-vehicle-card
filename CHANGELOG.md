@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- README rewritten for clarity.
+
 ## 0.2.2
 
 - Redrawn plugin icon. Shorter README and card descriptions.

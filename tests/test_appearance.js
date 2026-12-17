@@ -95,7 +95,7 @@ const CONFIG = {
 const NO_ROLES = Object.fromEntries(Object.keys(CONFIG).map((key) => [key, ""]));
 NO_ROLES.vehicle_name = "Car";
 
-// A Tesla-like car set of entities, read from Home Assistant.
+// A car's set of entities, read from Home Assistant.
 const CAR = {
   "sensor.car_battery": { state: "75", attributes: { unit_of_measurement: "%" } },
   "sensor.car_range": { state: "202.94", attributes: { unit_of_measurement: "mi" } },

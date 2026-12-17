@@ -50,6 +50,6 @@ python tests/test_package.py; python tests/test_templates.py; node --test tests/
 ## Open items
 
 - Not verified on the wall: taps on the toggles, tiles and steppers, the confirmation dialogs, and the charging animation in motion (only stills were checked).
-- Climate units: Tesla climate attributes are Fahrenheit. The stepper sends values in the entity's own unit; confirm on a real car.
+- Climate units: Some cars report climate attributes in Fahrenheit. The stepper sends values in the entity's own unit; confirm on a real car.
 - Driving state: only the idle value of a trip sensor was seen; try a real trip.
 - Ideas: show the range somewhere or drop the setting, TPMS and odometer rows, an optional car image.
