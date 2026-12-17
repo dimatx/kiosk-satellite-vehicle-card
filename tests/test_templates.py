@@ -38,8 +38,6 @@ class TemplatesTest(unittest.TestCase):
             self.assertIn("config.", text)
             # The expression language has no map literals; a `?? {}` default fails to parse.
             self.assertNotIn("?? {}", text)
-            self.assertNotIn("ShyMoose", text)
-            self.assertNotIn("shymoose", text)
             self.assertNotIn("ks://plugin/", text)
         # The ring animates only while charging: its channel is gated so an idle card draws no frames.
         for template in (summary, popup):

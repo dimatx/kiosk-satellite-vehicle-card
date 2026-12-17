@@ -357,7 +357,7 @@
         "radius": "=size.radius",
         "padding": [
          10,
-         4
+         2
         ],
         "tap": {
          "action": "perform-action",
@@ -390,7 +390,7 @@
            "child": {
             "type": "text",
             "text": "Locked",
-            "size": "=size.state * 0.9",
+            "size": "=size.state * 0.85",
             "weight": "medium",
             "color": "=skin.text",
             "max_lines": 1,
@@ -415,7 +415,7 @@
         "radius": "=size.radius",
         "padding": [
          10,
-         4
+         2
         ],
         "tap": {
          "action": "perform-action",
@@ -448,7 +448,7 @@
            "child": {
             "type": "text",
             "text": "Unlocked",
-            "size": "=size.state * 0.9",
+            "size": "=size.state * 0.85",
             "weight": "medium",
             "color": "=skin.text",
             "max_lines": 1,
@@ -473,7 +473,7 @@
         "radius": "=size.radius",
         "padding": [
          10,
-         4
+         2
         ],
         "tap": {
          "action": "perform-action",
@@ -506,7 +506,7 @@
            "child": {
             "type": "text",
             "text": "Frunk",
-            "size": "=size.state * 0.9",
+            "size": "=size.state * 0.85",
             "weight": "medium",
             "color": "=skin.text",
             "max_lines": 1,
@@ -531,7 +531,7 @@
         "radius": "=size.radius",
         "padding": [
          10,
-         4
+         2
         ],
         "tap": {
          "action": "perform-action",
@@ -564,7 +564,7 @@
            "child": {
             "type": "text",
             "text": "Frunk open",
-            "size": "=size.state * 0.9",
+            "size": "=size.state * 0.85",
             "weight": "medium",
             "color": "=skin.text",
             "max_lines": 1,
@@ -589,7 +589,7 @@
         "radius": "=size.radius",
         "padding": [
          10,
-         4
+         2
         ],
         "tap": {
          "action": "perform-action",
@@ -622,7 +622,7 @@
            "child": {
             "type": "text",
             "text": "Frunk",
-            "size": "=size.state * 0.9",
+            "size": "=size.state * 0.85",
             "weight": "medium",
             "color": "=skin.text",
             "max_lines": 1,
@@ -647,7 +647,7 @@
         "radius": "=size.radius",
         "padding": [
          10,
-         4
+         2
         ],
         "tap": {
          "action": "perform-action",
@@ -680,7 +680,7 @@
            "child": {
             "type": "text",
             "text": "Trunk",
-            "size": "=size.state * 0.9",
+            "size": "=size.state * 0.85",
             "weight": "medium",
             "color": "=skin.text",
             "max_lines": 1,
@@ -705,7 +705,7 @@
         "radius": "=size.radius",
         "padding": [
          10,
-         4
+         2
         ],
         "tap": {
          "action": "perform-action",
@@ -738,7 +738,7 @@
            "child": {
             "type": "text",
             "text": "Trunk open",
-            "size": "=size.state * 0.9",
+            "size": "=size.state * 0.85",
             "weight": "medium",
             "color": "=skin.text",
             "max_lines": 1,
@@ -763,7 +763,7 @@
         "radius": "=size.radius",
         "padding": [
          10,
-         4
+         2
         ],
         "tap": {
          "action": "perform-action",
@@ -796,7 +796,7 @@
            "child": {
             "type": "text",
             "text": "Trunk",
-            "size": "=size.state * 0.9",
+            "size": "=size.state * 0.85",
             "weight": "medium",
             "color": "=skin.text",
             "max_lines": 1,
@@ -821,7 +821,7 @@
         "radius": "=size.radius",
         "padding": [
          10,
-         4
+         2
         ],
         "tap": {
          "action": "perform-action",
@@ -854,7 +854,7 @@
            "child": {
             "type": "text",
             "text": "Flash",
-            "size": "=size.state * 0.9",
+            "size": "=size.state * 0.85",
             "weight": "medium",
             "color": "=skin.text",
             "max_lines": 1,
@@ -879,7 +879,7 @@
         "radius": "=size.radius",
         "padding": [
          10,
-         4
+         2
         ],
         "tap": {
          "action": "perform-action",
@@ -912,7 +912,7 @@
            "child": {
             "type": "text",
             "text": "Honk",
-            "size": "=size.state * 0.9",
+            "size": "=size.state * 0.85",
             "weight": "medium",
             "color": "=skin.text",
             "max_lines": 1,

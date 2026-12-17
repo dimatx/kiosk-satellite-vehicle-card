@@ -422,7 +422,7 @@ def tile(visible, icon, label, tap, icon_color="=skin.text"):
             "type": "box",
             "fill": "=skin.box",
             "radius": "=size.radius",
-            "padding": [10, 4],
+            "padding": [10, 2],
             "tap": tap,
             "child": {
                 "type": "column",
@@ -430,7 +430,7 @@ def tile(visible, icon, label, tap, icon_color="=skin.text"):
                 "children": [
                     {"type": "icon", "icon": icon, "size": 24, "color": icon_color},
                     {"type": "box", "padding": [4, 0, 0, 0],
-                     "child": label_text(label, size="=size.state * 0.9", weight="medium", align="center")},
+                     "child": label_text(label, size="=size.state * 0.85", weight="medium", align="center")},
                 ],
             },
         },

@@ -4,7 +4,7 @@
   "id": "ks-vehicle-card",
   "name": "Vehicle card",
   "icon": "icon.png",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.18",
   "description": "A Home Assistant car on your dashboard: battery, charging and range at a glance.",

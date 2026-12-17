@@ -70,7 +70,7 @@ function helpers(entities) {
 }
 
 const CONFIG = {
-  vehicle_name: "Three",
+  vehicle_name: "Car",
   battery_level: "sensor.car_battery",
   battery_range: "sensor.car_range",
   charging: "sensor.car_charging",
@@ -93,7 +93,7 @@ const CONFIG = {
 
 // Every role unset, with the name kept.
 const NO_ROLES = Object.fromEntries(Object.keys(CONFIG).map((key) => [key, ""]));
-NO_ROLES.vehicle_name = "Three";
+NO_ROLES.vehicle_name = "Car";
 
 // A Tesla-like car set of entities, read from Home Assistant.
 const CAR = {
@@ -171,7 +171,7 @@ function stepButtons(entityExpr) {
 // The face
 
 test("title falls back to Vehicle when no name is set", () => {
-  assert.equal(face().title_text, "Three");
+  assert.equal(face().title_text, "Car");
   assert.equal(face({}, { vehicle_name: "" }).title_text, "Vehicle");
 });
 
@@ -453,9 +453,9 @@ test("the charging switch is a native toggle that flips the switch entity", () =
   assert.equal(toggle.value, "=charge_on");
   assert.equal(toggle.on_change.perform_action, "switch.toggle");
   assert.equal(toggle.on_change.target.entity_id, "=charge_switch_id");
-  assert.equal(evaluate(toggle.on_change.confirmation.text, details()), "Start charging Three?");
+  assert.equal(evaluate(toggle.on_change.confirmation.text, details()), "Start charging Car?");
   assert.equal(evaluate(toggle.on_change.confirmation.text, details({ "switch.car_charge": { state: "on", attributes: {} } })),
-    "Stop charging Three?");
+    "Stop charging Car?");
   assert.ok(blocks(row).some((b) => b.type === "text" && b.text === "Charging"));
   assert.equal(evaluate(row.visible, details()), true);
   assert.equal(details().charge_on, false);
@@ -656,8 +656,8 @@ test("the lock offers one row for the action that applies, with a confirmation",
   assert.equal(lock.visible, "=lock_ready && !lock_locked");
   assert.equal(unlock.tap.target.entity_id, "=lock_id");
   assert.equal(lock.tap.target.entity_id, "=lock_id");
-  assert.equal(evaluate(unlock.tap.confirmation.text, details()), "Unlock Three?");
-  assert.equal(evaluate(lock.tap.confirmation.text, details()), "Lock Three?");
+  assert.equal(evaluate(unlock.tap.confirmation.text, details()), "Unlock Car?");
+  assert.equal(evaluate(lock.tap.confirmation.text, details()), "Lock Car?");
   assert.equal(evaluate(lock.tap.confirmation.text, details({}, { vehicle_name: "" })), "Lock Vehicle?");
 
   const locked = details();
@@ -685,9 +685,9 @@ test("frunk and trunk use covers when they report state and buttons otherwise", 
   assert.equal(openFrunk.tap.target.entity_id, "=frunk_id");
   assert.equal(closeFrunk.tap.target.entity_id, "=frunk_id");
   assert.equal(buttonFrunk.tap.target.entity_id, "=frunk_id");
-  assert.equal(evaluate(openFrunk.tap.confirmation.text, details()), "Open the frunk of Three?");
-  assert.equal(evaluate(closeFrunk.tap.confirmation.text, details()), "Close the frunk of Three?");
-  assert.equal(evaluate(buttonFrunk.tap.confirmation.text, details()), "Open the frunk of Three?");
+  assert.equal(evaluate(openFrunk.tap.confirmation.text, details()), "Open the frunk of Car?");
+  assert.equal(evaluate(closeFrunk.tap.confirmation.text, details()), "Close the frunk of Car?");
+  assert.equal(evaluate(buttonFrunk.tap.confirmation.text, details()), "Open the frunk of Car?");
 
   const frunkScope = details();
   assert.equal(frunkScope.frunk_is_cover, true);
@@ -755,8 +755,8 @@ test("flash and honk press buttons, ask first and stay ready while unknown", () 
   const scope = details();
   assert.equal(scope.flash_ready, true);
   assert.equal(scope.honk_ready, true);
-  assert.equal(evaluate(flash.tap.confirmation.text, scope), "Flash the lights of Three?");
-  assert.equal(evaluate(honk.tap.confirmation.text, scope), "Honk the horn of Three?");
+  assert.equal(evaluate(flash.tap.confirmation.text, scope), "Flash the lights of Car?");
+  assert.equal(evaluate(honk.tap.confirmation.text, scope), "Honk the horn of Car?");
   assert.equal(evaluate(flash.tap.confirmation.text, details({}, { vehicle_name: "" })),
     "Flash the lights of Vehicle?");
   assert.equal(evaluate(flash.visible, scope), true);
@@ -829,5 +829,5 @@ test("every action names a static service and targets its role's entity", () => 
     else assert.ok(action.confirmation && action.confirmation.text, `${action.perform_action} asks first`);
   }
   const climate = blocks(popup).find((b) => b.type === "toggle" && b.on_change.perform_action === "climate.toggle");
-  assert.equal(evaluate(climate.on_change.confirmation.text, details()), "Turn on climate for Three?");
+  assert.equal(evaluate(climate.on_change.confirmation.text, details()), "Turn on climate for Car?");
 });

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- The README follows the other Kiosk Satellite cards: a hero image, a short intro, install and set-up steps, and tables for what it shows, the settings and the layout. Examples and test data use generic car names.
+- The popup's control tiles fit their labels, so "Unlocked" is no longer cut off.
+
 ## 0.2.0
 
 A redesign: a quieter tile, a denser popup, charging you can see, and a line for the trip.

@@ -1,10 +1,10 @@
-# Handoff: vehicle card 0.2.0
+# Handoff: vehicle card 0.2.1
 
 Written for whoever picks this up next (human or AI). The todo card (`../kiosk-satellite-todo-card`) is the reference for the plugin workflow, tests and release process; this repo follows it with a files-only plugin instead of Java.
 
 ## What this repo is
 
-`dimatx/kiosk-satellite-vehicle-card`: a Kiosk Satellite dashboard plugin with one **Vehicle** card (`ks-vehicle-card`, version `0.2.0`). The tile is a battery ring with its percentage and the vehicle name; tapping opens a popup with the trip or time left, control tiles, charging and climate rows and charge steppers.
+`dimatx/kiosk-satellite-vehicle-card`: a Kiosk Satellite dashboard plugin with one **Vehicle** card (`ks-vehicle-card`, version `0.2.1`). The tile is a battery ring with its percentage and the vehicle name; tapping opens a popup with the trip or time left, control tiles, charging and climate rows and charge steppers.
 
 - SDK checkout: a clone of `jxlarrea/kiosk-satellite-plugins` (point `KS_PLUGIN_SDK` at it).
 - Test on one kiosk you own, never a fleet. Read its remote-admin token at runtime; never print or commit it.
@@ -28,7 +28,7 @@ $env:ANDROID_HOME='<Android SDK>'
 $env:KS_PLUGIN_SDK='<kiosk-satellite-plugins checkout>'
 $env:PYTHONPATH="$env:KS_PLUGIN_SDK\tools;$env:ANDROID_HOME\tools"
 python tools/make_templates.py
-python "$env:KS_PLUGIN_SDK\tools\build.py" . --android-platform 35 --version 0.2.0
+python "$env:KS_PLUGIN_SDK\tools\build.py" . --android-platform 35 --version 0.2.1
 python tests/test_package.py; python tests/test_templates.py; node --test tests/test_appearance.js
 ```
 
