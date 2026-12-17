@@ -61,6 +61,7 @@ class PackageTest(unittest.TestCase):
         card_settings = {s["key"]: s for s in card["settings"]}
         self.assertEqual(list(card_settings), [
             "vehicle_name", "battery_level", "battery_range", "charging", "time_to_full",
+            "trip", "location",
             "charge_switch", "charge_limit", "charge_current", "charger_power", "charge_rate",
             "charge_energy", "charger_voltage", "charger_current", "lock", "climate", "frunk",
             "trunk", "flash", "honk",
@@ -72,6 +73,8 @@ class PackageTest(unittest.TestCase):
             "battery_range": ["sensor", "number"],
             "charging": ["sensor", "binary_sensor", "switch"],
             "time_to_full": ["sensor"],
+            "trip": ["sensor"],
+            "location": ["device_tracker", "person"],
             "charge_switch": ["switch"],
             "charge_limit": ["number", "sensor"],
             "charge_current": ["number", "sensor"],

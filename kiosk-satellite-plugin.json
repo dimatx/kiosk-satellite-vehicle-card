@@ -4,7 +4,7 @@
   "id": "ks-vehicle-card",
   "name": "Vehicle card",
   "icon": "icon.png",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.18",
   "description": "A Home Assistant car on your dashboard: battery, charging and range at a glance.",
@@ -75,6 +75,25 @@
             "name": "Time to full charge",
             "domains": [
               "sensor"
+            ],
+            "default": ""
+          },
+          {
+            "key": "trip",
+            "type": "entity",
+            "name": "Trip or arrival",
+            "domains": [
+              "sensor"
+            ],
+            "default": ""
+          },
+          {
+            "key": "location",
+            "type": "entity",
+            "name": "Location",
+            "domains": [
+              "device_tracker",
+              "person"
             ],
             "default": ""
           },

@@ -6,9 +6,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVICES = {
-    "button.press", "climate.set_temperature", "climate.turn_off", "climate.turn_on",
+    "button.press", "climate.set_temperature", "climate.toggle",
     "cover.close_cover", "cover.open_cover", "lock.lock", "lock.unlock", "number.set_value",
-    "switch.turn_off", "switch.turn_on",
+    "switch.toggle",
 }
 
 
@@ -38,10 +38,12 @@ class TemplatesTest(unittest.TestCase):
             self.assertIn("config.", text)
             # The expression language has no map literals; a `?? {}` default fails to parse.
             self.assertNotIn("?? {}", text)
-            self.assertNotIn("anim.", text)
             self.assertNotIn("ShyMoose", text)
             self.assertNotIn("shymoose", text)
             self.assertNotIn("ks://plugin/", text)
+        # The ring animates only while charging: its channel is gated so an idle card draws no frames.
+        for template in (summary, popup):
+            self.assertIn('"while": "=charging"', json.dumps(template))
         # The tile is read-only; its tap opens the popup.
         self.assertNotIn('"tap"', json.dumps(summary))
         self.assertNotIn('"hold"', json.dumps(summary))
@@ -50,7 +52,7 @@ class TemplatesTest(unittest.TestCase):
         for key in ("battery_id", "range_id", "charging_id", "eta_id", "configured", "pct",
                     "battery_text", "ring_value", "battery_text", "charging", "status_text",
                     "status_color", "ring_color", "range_text", "eta_text", "detail_text",
-                    "headline_text", "sub_text", "headline_color", "title_text", "ring_size",
+                    "hint_text", "driving", "title_text", "ring_size",
                     "ring_text_size", "columns", "tiny"):
             self.assertIn(key, lets, key)
 
@@ -58,9 +60,9 @@ class TemplatesTest(unittest.TestCase):
         for key in ("charge_switch_id", "charge_switch_ready", "charge_on", "charge_limit_id",
                     "charge_limit_settable", "charge_current_id", "charge_current_settable",
                     "charger_power_id", "charge_rate_id", "charge_energy_id", "charger_voltage_id",
-                    "charger_current_id", "any_detail", "charge_controls", "climate_id",
+                    "charger_current_id", "info_text", "charge_controls", "climate_id",
                     "climate_ready", "climate_on", "climate_target", "climate_minus",
-                    "climate_plus", "lock_id", "lock_ready", "lock_locked", "lock_hint",
+                    "climate_plus", "lock_id", "lock_ready", "lock_locked",
                     "frunk_id", "frunk_is_cover", "frunk_closed", "trunk_id", "trunk_is_cover",
                     "flash_id", "flash_ready", "honk_id", "honk_ready", "any_action"):
             self.assertIn(key, popup["let"], key)
@@ -84,12 +86,20 @@ class TemplatesTest(unittest.TestCase):
                 if "confirmation" in action:
                     confirmed.append(action["perform_action"])
         self.assertEqual(seen, SERVICES)
-        # Only the lock and the two attention buttons ask first.
-        self.assertEqual(confirmed, ["lock.unlock", "lock.lock", "button.press", "button.press"])
+        # Everything that does something asks first; only the steppers do not.
+        steppers = {"number.set_value", "climate.set_temperature"}
+        for block in walk(popup):
+            action = block.get("tap") or block.get("on_change")
+            if action and "perform_action" in action:
+                self.assertEqual("confirmation" in action, action["perform_action"] not in steppers,
+                                 action["perform_action"])
+        self.assertEqual(len(confirmed), 12)
         text = json.dumps(popup)
         for phrase in ("'Unlock ' + title_text + '?'", "'Lock ' + title_text + '?'",
                        "'Flash the lights of ' + title_text + '?'",
-                       "'Honk the horn of ' + title_text + '?'"):
+                       "'Honk the horn of ' + title_text + '?'",
+                       "'Open the frunk of ' + title_text + '?'", "'Close the trunk of ' + title_text + '?'",
+                       "'Start charging '", "'Turn off climate for '"):
             self.assertIn(phrase, text)
 
     def test_templates_fit_the_host_limit(self):

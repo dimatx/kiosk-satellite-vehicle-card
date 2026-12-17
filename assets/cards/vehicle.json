@@ -1,39 +1,55 @@
 {
  "type": "box",
- "align": "top-left",
- "padding": "=tiny ? [4, 4] : [10, 12]",
+ "align": "center",
+ "padding": "=tiny ? [4, 4] : inline ? [6, 12] : [10, 12]",
  "radius": "=size.radius",
  "let": {
+  "columns": "=config.grid_options.columns ?? 12",
+  "grid_rows": "=num(config.grid_options.rows ?? 2) ?? 2",
+  "stacked": "=columns <= 4",
+  "tiny": "=columns <= 2",
+  "micro": "=columns <= 1",
+  "inline": "=grid_rows == 1 && columns >= 5",
+  "ring_size": "=size.disc * (inline ? 1.15 : columns >= 5 ? 2.0 : columns == 4 ? 1.9 : columns == 3 ? 1.7 : columns == 2 ? 1.15 : 0.5)",
   "battery_id": "=config.battery_level ?? ''",
   "range_id": "=config.battery_range ?? ''",
   "charging_id": "=config.charging ?? ''",
   "eta_id": "=config.time_to_full ?? ''",
+  "trip_id": "=config.trip ?? ''",
+  "location_id": "=config.location ?? ''",
+  "limit_id": "=config.charge_limit ?? ''",
   "configured": "=battery_id != ''",
   "pct": "=battery_id == '' ? null : num(state(battery_id))",
   "battery_text": "=pct == null ? '--' : str(round(pct)) + '%'",
   "ring_value": "=pct == null ? 0 : clamp(pct / 100, 0, 1)",
   "charging_state": "=charging_id == '' ? '' : str(state(charging_id) ?? '')",
   "charging": "=contains(['charging', 'starting', 'on'], charging_state)",
-  "status_text": "=charging_state == 'starting' ? 'Starting to charge' : charging_state == 'charging' || charging_state == 'on' ? 'Charging' : charging_state == 'stopped' ? 'Charge stopped' : charging_state == 'complete' ? 'Charge complete' : charging_state == 'disconnected' ? 'Unplugged' : charging_state == 'no_power' ? 'No power' : charging_state == 'off' ? 'Not charging' : charging_state == '' || charging_state == 'unknown' || charging_state == 'unavailable' ? '' : upper(slice(charging_state, 0, 1)) + slice(charging_state, 1)",
-  "status_color": "=charging ? skin.primary : charging_state == 'complete' ? skin.text : skin.muted",
-  "ring_color": "=charging ? skin.primary : pct != null && pct <= 10 ? skin.amber : pct != null && pct <= 20 ? skin.teal : pct != null ? skin.muted : skin.muted",
+  "status_text": "=charging_state == 'starting' ? 'Starting to charge' : charging_state == 'charging' || charging_state == 'on' ? '' : charging_state == 'stopped' ? 'Charge stopped' : charging_state == 'complete' ? 'Charge complete' : charging_state == 'no_power' ? 'No power' : contains(['', 'unknown', 'unavailable', 'disconnected', 'off'], charging_state) ? '' : upper(slice(charging_state, 0, 1)) + slice(charging_state, 1)",
+  "status_color": "=charging ? 'green' : charging_state == 'complete' ? skin.text : skin.muted",
+  "ring_color": "=pct == null ? skin.muted : pct >= 50 ? 'green' : pct >= 10 ? 'amber' : 'red'",
   "range_value": "=range_id == '' ? null : num(state(range_id))",
   "range_unit": "=range_id == '' ? '' : (attr(range_id, 'unit_of_measurement') ?? '')",
   "range_text": "=range_value == null ? '' : str(round(range_value)) + (range_unit == '' ? '' : ' ' + range_unit)",
+  "limit_pct": "=limit_id == '' ? null : num(state(limit_id))",
+  "charge_target": "=pct == null ? 0 : limit_pct == null ? 100 : clamp(limit_pct, pct, 100)",
+  "ring_sweep": "=pct == null ? 0 : 360 * (charge_target - pct) / 100",
   "eta_raw": "=eta_id == '' ? null : state(eta_id)",
-  "eta_minutes": "=charging && eta_raw != null && eta_raw != 'unknown' && eta_raw != 'unavailable' ? minutes_until(eta_raw) : null",
-  "eta_h": "=eta_minutes == null ? 0 : floor(eta_minutes / 60)",
-  "eta_m": "=eta_minutes == null ? 0 : eta_minutes % 60",
-  "eta_text": "=eta_minutes == null || eta_minutes <= 0 ? '' : eta_h > 0 ? str(eta_h) + ' h' + (eta_m > 0 ? ' ' + str(eta_m) + ' min' : '') : str(eta_m) + ' min'",
-  "detail_text": "=!configured ? '' : charging && eta_text != '' ? 'Full in ' + eta_text : range_text",
-  "headline_text": "=!configured ? 'Pick a battery sensor in settings' : status_text != '' ? status_text : (detail_text != '' ? detail_text : battery_text)",
-  "sub_text": "=!configured ? '' : status_text != '' ? detail_text : ''",
-  "headline_color": "=!configured ? skin.muted : status_text != '' ? status_color : skin.text",
+  "eta_number": "=eta_raw == null ? null : num(eta_raw)",
+  "eta_unit": "=eta_id == '' ? '' : lower(str(attr(eta_id, 'unit_of_measurement') ?? ''))",
+  "eta_minutes": "=charging && eta_raw != null && !contains(['', 'unknown', 'unavailable'], str(eta_raw)) ? (eta_number != null ? round(eta_number * (eta_unit == 'min' ? 1 : eta_unit == 's' ? 1 / 60 : 60)) : minutes_until(eta_raw)) : null",
+  "eta_text": "=eta_minutes == null || eta_minutes <= 0 ? '' : (floor(eta_minutes / 60) > 0 ? str(floor(eta_minutes / 60)) + ' h' + (eta_minutes % 60 > 0 ? ' ' + str(eta_minutes % 60) + ' min' : '') : str(eta_minutes) + ' min')",
+  "detail_text": "=!configured ? '' : charging && eta_text != '' ? (limit_pct != null ? eta_text + ' to ' + str(round(limit_pct)) + '%' : 'Full in ' + eta_text) : ''",
+  "trip_raw": "=trip_id == '' ? '' : str(state(trip_id) ?? '')",
+  "trip_kind": "=contains(['', 'unknown', 'unavailable', 'none', 'no eta', 'n/a'], lower(trip_raw)) ? '' : slice(trip_raw, 4, 5) == '-' && slice(trip_raw, 10, 11) == 'T' ? 'time' : num(trip_raw) != null ? 'minutes' : 'text'",
+  "trip_minutes": "=trip_kind == 'time' ? minutes_until(trip_raw) : trip_kind == 'minutes' ? round(num(trip_raw) * (lower(str(attr(trip_id, 'unit_of_measurement') ?? '')) == 'h' ? 60 : 1)) : null",
+  "trip_text": "=trip_kind == 'text' ? trip_raw : trip_minutes == null || trip_minutes <= 0 ? '' : 'Arrives in ' + (floor(trip_minutes / 60) > 0 ? str(floor(trip_minutes / 60)) + ' h' + (trip_minutes % 60 > 0 ? ' ' + str(trip_minutes % 60) + ' min' : '') : str(trip_minutes) + ' min')",
+  "at_home": "=location_id != '' && str(state(location_id) ?? '') == 'home'",
+  "driving": "=trip_text != '' && !at_home && !charging",
+  "hint_text": "=configured ? '' : 'Pick a battery sensor in settings'",
   "title_text": "=(config.vehicle_name ?? '') != '' ? config.vehicle_name : 'Vehicle'",
-  "ring_size": "=size.disc * 2",
-  "ring_text_size": "=size.name * 0.86",
-  "columns": "=config.grid_options.columns ?? 12",
-  "tiny": "=columns <= 2"
+  "summary_line": "=driving ? trip_text : join(filter([status_text, detail_text], p => p != ''), ' · ')",
+  "ring_text_size": "=max(ring_size * (inline ? 0.3 : columns >= 5 ? 0.27 : 0.19), 9)",
+  "ring_width": "=ring_size >= 56 ? 5 : 4"
  },
  "child": {
   "type": "column",
@@ -41,44 +57,109 @@
   "children": [
    {
     "type": "column",
-    "visible": "=tiny",
+    "visible": "=stacked && !inline",
     "align": "center",
     "children": [
      {
       "type": "stack",
       "children": [
        {
-        "type": "arc",
+        "type": "vector",
         "align": "center",
-        "value": "=ring_value",
-        "size": "=ring_size",
-        "width": 7,
-        "start": -90,
-        "sweep": 360,
-        "color": "=ring_color",
-        "track": "=alpha(skin.muted, 0.22)",
-        "animate": 600
-       },
-       {
-        "type": "column",
-        "align": "center",
-        "children": [
+        "width": "=ring_size",
+        "height": "=ring_size",
+        "view_box": [
+         100,
+         100
+        ],
+        "channels": {
+         "level": {
+          "follow": "=ring_value",
+          "duration": 600
+         },
+         "grow": {
+          "from": 0,
+          "to": 1,
+          "period": 2000,
+          "while": "=charging"
+         },
+         "pulse": {
+          "wave": true,
+          "min": 0,
+          "max": 1,
+          "period": 1600,
+          "while": "=charging"
+         }
+        },
+        "ops": [
          {
-          "type": "text",
-          "text": "=battery_text",
-          "size": "=ring_text_size",
-          "weight": "semibold",
-          "color": "=ring_color",
-          "max_lines": 1
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": -90,
+          "sweep": 360,
+          "stroke": "=alpha(skin.muted, 0.22)",
+          "width": "=ring_width * 100 / ring_size"
          },
          {
-          "type": "icon",
-          "icon": "mdi:flash",
-          "size": 14,
-          "color": "=ring_color",
-          "visible": "=charging"
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": -90,
+          "sweep": "=360 * anim.level",
+          "stroke": "=ring_color",
+          "width": "=ring_width * 100 / ring_size",
+          "cap": "round",
+          "opacity": "=charging ? 0.55 + 0.45 * anim.pulse : 1"
+         },
+         {
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": "=-90 + 360 * ring_value",
+          "sweep": "=ring_sweep",
+          "stroke": "=ring_color",
+          "width": "=ring_width * 100 / ring_size",
+          "cap": "butt",
+          "visible": "=charging && ring_sweep > 0",
+          "opacity": "=0.15 + 0.5 * anim.pulse"
+         },
+         {
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": "=-90 + 360 * ring_value",
+          "sweep": "=ring_sweep * anim.grow",
+          "stroke": "=mix(ring_color, 'white', 0.7)",
+          "width": "=ring_width * 100 / ring_size",
+          "cap": "butt",
+          "visible": "=charging && ring_sweep > 0",
+          "opacity": "=1 - anim.grow * anim.grow"
          }
         ]
+       },
+       {
+        "type": "box",
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0,
+         "bottom": 0
+        },
+        "align": "center",
+        "child": {
+         "type": "text",
+         "visible": "=!micro",
+         "text": "=battery_text",
+         "size": "=ring_text_size",
+         "weight": "semibold",
+         "color": "=ring_color",
+         "max_lines": 1
+        }
        }
       ]
      },
@@ -93,53 +174,275 @@
       "child": {
        "type": "text",
        "text": "=title_text",
+       "visible": "=!tiny",
+       "align": "center",
        "size": "=size.state",
        "max_lines": 1,
        "color": "=skin.muted"
-      }
+      },
+      "visible": "=!tiny"
      }
     ]
    },
    {
     "type": "row",
-    "visible": "=!tiny",
+    "visible": "=!stacked && !inline",
     "align": "center",
     "children": [
      {
       "type": "stack",
       "children": [
        {
-        "type": "arc",
+        "type": "vector",
         "align": "center",
-        "value": "=ring_value",
-        "size": "=ring_size",
-        "width": 7,
-        "start": -90,
-        "sweep": 360,
-        "color": "=ring_color",
-        "track": "=alpha(skin.muted, 0.22)",
-        "animate": 600
-       },
-       {
-        "type": "column",
-        "align": "center",
-        "children": [
+        "width": "=ring_size",
+        "height": "=ring_size",
+        "view_box": [
+         100,
+         100
+        ],
+        "channels": {
+         "level": {
+          "follow": "=ring_value",
+          "duration": 600
+         },
+         "grow": {
+          "from": 0,
+          "to": 1,
+          "period": 2000,
+          "while": "=charging"
+         },
+         "pulse": {
+          "wave": true,
+          "min": 0,
+          "max": 1,
+          "period": 1600,
+          "while": "=charging"
+         }
+        },
+        "ops": [
          {
-          "type": "text",
-          "text": "=battery_text",
-          "size": "=ring_text_size",
-          "weight": "semibold",
-          "color": "=ring_color",
-          "max_lines": 1
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": -90,
+          "sweep": 360,
+          "stroke": "=alpha(skin.muted, 0.22)",
+          "width": "=ring_width * 100 / ring_size"
          },
          {
-          "type": "icon",
-          "icon": "mdi:flash",
-          "size": 14,
-          "color": "=ring_color",
-          "visible": "=charging"
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": -90,
+          "sweep": "=360 * anim.level",
+          "stroke": "=ring_color",
+          "width": "=ring_width * 100 / ring_size",
+          "cap": "round",
+          "opacity": "=charging ? 0.55 + 0.45 * anim.pulse : 1"
+         },
+         {
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": "=-90 + 360 * ring_value",
+          "sweep": "=ring_sweep",
+          "stroke": "=ring_color",
+          "width": "=ring_width * 100 / ring_size",
+          "cap": "butt",
+          "visible": "=charging && ring_sweep > 0",
+          "opacity": "=0.15 + 0.5 * anim.pulse"
+         },
+         {
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": "=-90 + 360 * ring_value",
+          "sweep": "=ring_sweep * anim.grow",
+          "stroke": "=mix(ring_color, 'white', 0.7)",
+          "width": "=ring_width * 100 / ring_size",
+          "cap": "butt",
+          "visible": "=charging && ring_sweep > 0",
+          "opacity": "=1 - anim.grow * anim.grow"
          }
         ]
+       },
+       {
+        "type": "box",
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0,
+         "bottom": 0
+        },
+        "align": "center",
+        "child": {
+         "type": "text",
+         "visible": "=!micro",
+         "text": "=battery_text",
+         "size": "=ring_text_size",
+         "weight": "semibold",
+         "color": "=ring_color",
+         "max_lines": 1
+        }
+       }
+      ]
+     },
+     {
+      "type": "box",
+      "padding": [
+       0,
+       0,
+       0,
+       12
+      ],
+      "child": {
+       "type": "column",
+       "align": "start",
+       "flex": 1,
+       "children": [
+        {
+         "type": "text",
+         "text": "=title_text",
+         "size": "=size.name * 1.15",
+         "weight": "semibold",
+         "line_height": 1.15,
+         "max_lines": 2,
+         "color": "=skin.text"
+        },
+        {
+         "type": "box",
+         "padding": [
+          2,
+          0,
+          0,
+          0
+         ],
+         "child": {
+          "type": "text",
+          "text": "=hint_text",
+          "visible": "=hint_text != ''",
+          "size": "=size.state",
+          "max_lines": 2,
+          "color": "=skin.muted"
+         },
+         "visible": "=hint_text != ''"
+        }
+       ]
+      },
+      "flex": 1
+     }
+    ]
+   },
+   {
+    "type": "row",
+    "visible": "=inline",
+    "align": "center",
+    "children": [
+     {
+      "type": "stack",
+      "children": [
+       {
+        "type": "vector",
+        "align": "center",
+        "width": "=ring_size",
+        "height": "=ring_size",
+        "view_box": [
+         100,
+         100
+        ],
+        "channels": {
+         "level": {
+          "follow": "=ring_value",
+          "duration": 600
+         },
+         "grow": {
+          "from": 0,
+          "to": 1,
+          "period": 2000,
+          "while": "=charging"
+         },
+         "pulse": {
+          "wave": true,
+          "min": 0,
+          "max": 1,
+          "period": 1600,
+          "while": "=charging"
+         }
+        },
+        "ops": [
+         {
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": -90,
+          "sweep": 360,
+          "stroke": "=alpha(skin.muted, 0.22)",
+          "width": "=ring_width * 100 / ring_size"
+         },
+         {
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": -90,
+          "sweep": "=360 * anim.level",
+          "stroke": "=ring_color",
+          "width": "=ring_width * 100 / ring_size",
+          "cap": "round",
+          "opacity": "=charging ? 0.55 + 0.45 * anim.pulse : 1"
+         },
+         {
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": "=-90 + 360 * ring_value",
+          "sweep": "=ring_sweep",
+          "stroke": "=ring_color",
+          "width": "=ring_width * 100 / ring_size",
+          "cap": "butt",
+          "visible": "=charging && ring_sweep > 0",
+          "opacity": "=0.15 + 0.5 * anim.pulse"
+         },
+         {
+          "type": "arc",
+          "cx": 50,
+          "cy": 50,
+          "r": "=50 - ring_width * 50 / ring_size",
+          "start": "=-90 + 360 * ring_value",
+          "sweep": "=ring_sweep * anim.grow",
+          "stroke": "=mix(ring_color, 'white', 0.7)",
+          "width": "=ring_width * 100 / ring_size",
+          "cap": "butt",
+          "visible": "=charging && ring_sweep > 0",
+          "opacity": "=1 - anim.grow * anim.grow"
+         }
+        ]
+       },
+       {
+        "type": "box",
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0,
+         "bottom": 0
+        },
+        "align": "center",
+        "child": {
+         "type": "text",
+         "visible": "=!micro",
+         "text": "=battery_text",
+         "size": "=ring_text_size",
+         "weight": "semibold",
+         "color": "=ring_color",
+         "max_lines": 1
+        }
        }
       ]
      },
@@ -161,45 +464,18 @@
          "text": "=title_text",
          "size": "=size.name",
          "weight": "semibold",
-         "line_height": 1.15,
+         "line_height": 1.1,
          "max_lines": 1,
          "color": "=skin.text"
         },
         {
-         "type": "box",
-         "padding": [
-          2,
-          0,
-          0,
-          0
-         ],
-         "child": {
-          "type": "text",
-          "text": "=headline_text",
-          "size": "=size.state",
-          "weight": "semibold",
-          "line_height": 1.2,
-          "max_lines": 1,
-          "color": "=headline_color"
-         }
-        },
-        {
-         "type": "box",
-         "padding": [
-          2,
-          0,
-          0,
-          0
-         ],
-         "child": {
-          "type": "text",
-          "text": "=sub_text",
-          "visible": "=sub_text != ''",
-          "size": "=size.state",
-          "max_lines": 1,
-          "color": "=skin.muted"
-         },
-         "visible": "=sub_text != ''"
+         "type": "text",
+         "text": "=hint_text",
+         "visible": "=hint_text != ''",
+         "size": "=size.state * 0.92",
+         "line_height": 1.1,
+         "max_lines": 1,
+         "color": "=skin.muted"
         }
        ]
       },
