@@ -4,7 +4,7 @@ Written for whoever picks this up next (human or AI). The todo card (`../kiosk-s
 
 ## What this repo is
 
-`dimatx/kiosk-satellite-vehicle-card`: a Kiosk Satellite dashboard plugin with one **Vehicle** card (`ks-vehicle-card`, version `0.1.0`). It shows a car's battery ring, charging state, time to full / range on the tile, and a details popup with charging, climate, lock, frunk/trunk, flash and honk controls.
+`dimatx/kiosk-satellite-vehicle-card`: a Kiosk Satellite dashboard plugin with one **Vehicle** card (`ks-vehicle-card`, version `0.1.2`). It shows a car's battery ring, charging state, time to full / range on the tile, and a details popup with charging, climate, lock, frunk/trunk, flash and honk controls.
 
 - Repo dir: `C:\Users\dimatokar\repos\OpenCode-Dima\kiosk-satellite-vehicle-card`
 - SDK checkout: `C:\Users\dimatokar\repos\OpenCode-Dima\kiosk-satellite-plugins`
@@ -29,7 +29,7 @@ $env:JAVA_HOME='C:\Program Files\Microsoft\jdk-17.0.21.103-hotspot'
 $env:ANDROID_HOME='C:\Users\dimatokar\AppData\Local\Android\Sdk'
 $env:KS_PLUGIN_SDK='C:\Users\dimatokar\repos\OpenCode-Dima\kiosk-satellite-plugins'
 $env:PYTHONPATH="$env:KS_PLUGIN_SDK\tools;$env:ANDROID_HOME\tools"
-python "$env:KS_PLUGIN_SDK\tools\build.py" . --android-platform 35 --version 0.1.0
+python "$env:KS_PLUGIN_SDK\tools\build.py" . --android-platform 35 --version 0.1.2
 python tests/test_package.py
 python tests/test_templates.py
 node --test tests/test_appearance.js
@@ -69,10 +69,10 @@ node --test tests/test_appearance.js
 ## Open items / next steps
 
 - [x] Repository scaffolded, templates generated, icon drawn, tests written and passing locally.
-- [ ] Initialize git, commit, create public repo `dimatx/kiosk-satellite-vehicle-card`, push.
-- [ ] Tag and release `v0.1.0`; confirm GitHub Actions is green.
-- [ ] Install on His office, verify package SHA, add a "Three" card, check tile and popup on-device, inspect logs.
-- [ ] Verify climate stepper units on device; fix if needed and bump patch.
-- [ ] Update README/CHANGELOG/handoff with anything learned from the device test.
-- [ ] Ask Dima before follower rollout, Community Plugins submission, adding screenshots to `docs/`, or writing a vault note (pattern: `knowledge-personal\skills\kiosk-satellite-fleet\notes\battery-card.md`).
+- [x] Initialize git, commit, create public repo `dimatx/kiosk-satellite-vehicle-card`, push.
+- [x] Tag and release `v0.1.2`; confirm GitHub Actions is green.
+- [x] Install on His office, verify package SHA, add a "Three" card, check tile and popup on-device, inspect logs.
+- [ ] Verify climate stepper units on device; fix if needed and bump patch. (pending device test)
+- [x] Update README/CHANGELOG/handoff with anything learned from the device test.
+- [x] Ask Dima before follower rollout, Community Plugins submission, adding screenshots to `docs/`, or writing a vault note (pattern: `knowledge-personal\skills\kiosk-satellite-fleet\notes\battery-card.md`).
 - [ ] v0.2 ideas (not started): TPMS and odometer extra detail rows, optional car image, extra configurable rows; decide settings shape.
