@@ -268,7 +268,7 @@ test("charging states read in words", () => {
   assert.equal(status("stopped").status_text, "Charge stopped");
   assert.equal(status("stopped").charging, false);
   assert.equal(status("complete").status_text, "Charge complete");
-  assert.equal(status("complete").status_color, "#59aeae");
+  assert.equal(status("complete").status_color, "text");
   assert.equal(status("disconnected").status_text, "Unplugged");
   assert.equal(status("no_power").status_text, "No power");
   assert.equal(status("off").status_text, "Not charging");
@@ -284,7 +284,7 @@ test("charging states read in words", () => {
 
 test("the ring warns at low battery and turns green while charging", () => {
   const pct = (state) => face({ "sensor.car_battery": { state, attributes: { unit_of_measurement: "%" } } });
-  assert.equal(pct("8").ring_color, "#ef5350");
+  assert.equal(pct("8").ring_color, "primary");
   assert.equal(pct("15").ring_color, "#f59e0b");
   assert.equal(pct("20").ring_color, "#f59e0b");
   assert.equal(pct("21").ring_color, "#59aeae");
@@ -363,7 +363,7 @@ test("the popup summarises battery, charging and range", () => {
   assert.equal(evaluate(blocks(pill).find((b) => b.type === "text").text, scope), "75%");
   const ring = blocks(summaryBox).find((b) => b.type === "arc");
   assert.equal(evaluate(ring.value, scope), 0.75);
-  assert.equal(evaluate(ring.color, scope), "#4caf50");
+  assert.equal(evaluate(ring.color, scope), "primary");
   // The ring leaves room for "100%" inside its 7dp stroke.
   assert.equal(scope.ring_size, 80);
   assert.ok(Math.abs(scope.ring_text_size - 13.76) < 1e-9);
@@ -417,7 +417,7 @@ test("a number entity gets a charge limit slider and reports its own limits", ()
   assert.equal(limit.min, "=charge_limit_min");
   assert.equal(limit.max, "=charge_limit_max");
   assert.equal(limit.step, "=charge_limit_step");
-  assert.equal(limit.color, "#59aeae");
+  assert.equal(limit.color, "text");
   assert.equal(limit.on_change.action, "perform-action");
   assert.equal(limit.on_change.perform_action, "number.set_value");
   assert.equal(limit.on_change.target.entity_id, "=charge_limit_id");
