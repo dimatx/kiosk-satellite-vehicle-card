@@ -1,0 +1,1965 @@
+{
+ "type": "box",
+ "padding": [
+  12,
+  16
+ ],
+ "radius": "=size.radius",
+ "let": {
+  "battery_id": "=config.battery_level ?? ''",
+  "range_id": "=config.battery_range ?? ''",
+  "charging_id": "=config.charging ?? ''",
+  "eta_id": "=config.time_to_full ?? ''",
+  "configured": "=battery_id != ''",
+  "pct": "=battery_id == '' ? null : num(state(battery_id))",
+  "battery_text": "=pct == null ? '--' : str(round(pct)) + '%'",
+  "ring_value": "=pct == null ? 0 : clamp(pct / 100, 0, 1)",
+  "charging_state": "=charging_id == '' ? '' : str(state(charging_id) ?? '')",
+  "charging": "=contains(['charging', 'starting', 'on'], charging_state)",
+  "status_text": "=charging_state == 'starting' ? 'Starting to charge' : charging_state == 'charging' || charging_state == 'on' ? 'Charging' : charging_state == 'stopped' ? 'Charge stopped' : charging_state == 'complete' ? 'Charge complete' : charging_state == 'disconnected' ? 'Unplugged' : charging_state == 'no_power' ? 'No power' : charging_state == 'off' ? 'Not charging' : charging_state == '' || charging_state == 'unknown' || charging_state == 'unavailable' ? '' : upper(slice(charging_state, 0, 1)) + slice(charging_state, 1)",
+  "status_color": "=charging ? '#4caf50' : charging_state == 'complete' ? '#59aeae' : skin.muted",
+  "ring_color": "=charging ? '#4caf50' : pct != null && pct <= 10 ? '#ef5350' : pct != null && pct <= 20 ? '#f59e0b' : pct != null ? '#59aeae' : skin.muted",
+  "range_value": "=range_id == '' ? null : num(state(range_id))",
+  "range_unit": "=range_id == '' ? '' : (attr(range_id, 'unit_of_measurement') ?? '')",
+  "range_text": "=range_value == null ? '' : str(round(range_value)) + (range_unit == '' ? '' : ' ' + range_unit)",
+  "eta_raw": "=eta_id == '' ? null : state(eta_id)",
+  "eta_minutes": "=charging && eta_raw != null && eta_raw != 'unknown' && eta_raw != 'unavailable' ? minutes_until(eta_raw) : null",
+  "eta_h": "=eta_minutes == null ? 0 : floor(eta_minutes / 60)",
+  "eta_m": "=eta_minutes == null ? 0 : eta_minutes % 60",
+  "eta_text": "=eta_minutes == null || eta_minutes <= 0 ? '' : eta_h > 0 ? str(eta_h) + ' h' + (eta_m > 0 ? ' ' + str(eta_m) + ' min' : '') : str(eta_m) + ' min'",
+  "detail_text": "=!configured ? '' : charging && eta_text != '' ? 'Full in ' + eta_text : range_text",
+  "headline_text": "=!configured ? 'Pick a battery sensor in settings' : status_text != '' ? status_text : (detail_text != '' ? detail_text : battery_text)",
+  "sub_text": "=!configured ? '' : status_text != '' ? detail_text : ''",
+  "headline_color": "=!configured ? skin.muted : status_text != '' ? status_color : skin.text",
+  "title_text": "=(config.vehicle_name ?? '') != '' ? config.vehicle_name : 'Vehicle'",
+  "ring_size": "=size.disc * 1.6",
+  "ring_text_size": "=size.name * 1.05",
+  "charge_switch_id": "=config.charge_switch ?? ''",
+  "charge_switch_ready": "=charge_switch_id != '' && state(charge_switch_id) != null && state(charge_switch_id) != '' && state(charge_switch_id) != 'unavailable' && state(charge_switch_id) != 'unknown'",
+  "charge_on": "=charge_switch_id != '' && state(charge_switch_id) == 'on'",
+  "charge_limit_id": "=config.charge_limit ?? ''",
+  "charge_limit_ready": "=charge_limit_id != '' && state(charge_limit_id) != null && state(charge_limit_id) != '' && state(charge_limit_id) != 'unavailable' && state(charge_limit_id) != 'unknown'",
+  "charge_limit_numeric": "=charge_limit_id == '' ? null : num(state(charge_limit_id))",
+  "charge_limit_value": "=charge_limit_numeric ?? (num(attr(charge_limit_id, 'min')) ?? 80)",
+  "charge_limit_min": "=num(attr(charge_limit_id, 'min')) ?? 50",
+  "charge_limit_max": "=num(attr(charge_limit_id, 'max')) ?? 100",
+  "charge_limit_step": "=num(attr(charge_limit_id, 'step')) ?? 1",
+  "charge_limit_unit": "=attr(charge_limit_id, 'unit_of_measurement') ?? '%'",
+  "charge_limit_settable": "=slice(charge_limit_id, 0, 7) == 'number.' && charge_limit_ready",
+  "charge_limit_text": "=charge_limit_numeric == null ? '' : str(round(charge_limit_numeric)) + ' ' + charge_limit_unit",
+  "charge_current_id": "=config.charge_current ?? ''",
+  "charge_current_ready": "=charge_current_id != '' && state(charge_current_id) != null && state(charge_current_id) != '' && state(charge_current_id) != 'unavailable' && state(charge_current_id) != 'unknown'",
+  "charge_current_numeric": "=charge_current_id == '' ? null : num(state(charge_current_id))",
+  "charge_current_value": "=charge_current_numeric ?? (num(attr(charge_current_id, 'min')) ?? 0)",
+  "charge_current_min": "=num(attr(charge_current_id, 'min')) ?? 0",
+  "charge_current_max": "=num(attr(charge_current_id, 'max')) ?? 48",
+  "charge_current_step": "=num(attr(charge_current_id, 'step')) ?? 1",
+  "charge_current_unit": "=attr(charge_current_id, 'unit_of_measurement') ?? 'A'",
+  "charge_current_settable": "=slice(charge_current_id, 0, 7) == 'number.' && charge_current_ready",
+  "charge_current_text": "=charge_current_numeric == null ? '' : str(round(charge_current_numeric)) + ' ' + charge_current_unit",
+  "charger_power_id": "=config.charger_power ?? ''",
+  "charger_power_ready": "=charger_power_id != '' && state(charger_power_id) != null && state(charger_power_id) != '' && state(charger_power_id) != 'unavailable' && state(charger_power_id) != 'unknown'",
+  "charger_power_value": "=charger_power_id == '' ? null : num(state(charger_power_id))",
+  "charger_power_unit": "=attr(charger_power_id, 'unit_of_measurement') ?? 'kW'",
+  "charger_power_text": "=charger_power_value == null ? '' : fixed(charger_power_value, 1) + ' ' + charger_power_unit",
+  "charge_rate_id": "=config.charge_rate ?? ''",
+  "charge_rate_ready": "=charge_rate_id != '' && state(charge_rate_id) != null && state(charge_rate_id) != '' && state(charge_rate_id) != 'unavailable' && state(charge_rate_id) != 'unknown'",
+  "charge_rate_value": "=charge_rate_id == '' ? null : num(state(charge_rate_id))",
+  "charge_rate_unit": "=attr(charge_rate_id, 'unit_of_measurement') ?? 'mph'",
+  "charge_rate_text": "=charge_rate_value == null ? '' : fixed(charge_rate_value, charge_rate_value % 1 == 0 ? 0 : 1) + ' ' + charge_rate_unit",
+  "charge_energy_id": "=config.charge_energy ?? ''",
+  "charge_energy_ready": "=charge_energy_id != '' && state(charge_energy_id) != null && state(charge_energy_id) != '' && state(charge_energy_id) != 'unavailable' && state(charge_energy_id) != 'unknown'",
+  "charge_energy_value": "=charge_energy_id == '' ? null : num(state(charge_energy_id))",
+  "charge_energy_unit": "=attr(charge_energy_id, 'unit_of_measurement') ?? 'kWh'",
+  "charge_energy_text": "=charge_energy_value == null ? '' : fixed(charge_energy_value, charge_energy_value % 1 == 0 ? 0 : 1) + ' ' + charge_energy_unit",
+  "charger_voltage_id": "=config.charger_voltage ?? ''",
+  "charger_voltage_ready": "=charger_voltage_id != '' && state(charger_voltage_id) != null && state(charger_voltage_id) != '' && state(charger_voltage_id) != 'unavailable' && state(charger_voltage_id) != 'unknown'",
+  "charger_voltage_value": "=charger_voltage_id == '' ? null : num(state(charger_voltage_id))",
+  "charger_voltage_unit": "=attr(charger_voltage_id, 'unit_of_measurement') ?? 'V'",
+  "charger_voltage_text": "=charger_voltage_value == null ? '' : str(round(charger_voltage_value)) + ' ' + charger_voltage_unit",
+  "charger_current_id": "=config.charger_current ?? ''",
+  "charger_current_ready": "=charger_current_id != '' && state(charger_current_id) != null && state(charger_current_id) != '' && state(charger_current_id) != 'unavailable' && state(charger_current_id) != 'unknown'",
+  "charger_current_value": "=charger_current_id == '' ? null : num(state(charger_current_id))",
+  "charger_current_unit": "=attr(charger_current_id, 'unit_of_measurement') ?? 'A'",
+  "charger_current_text": "=charger_current_value == null ? '' : str(round(charger_current_value)) + ' ' + charger_current_unit",
+  "any_detail": "=charger_power_text != '' || charge_rate_text != '' || charge_energy_text != '' || charger_voltage_text != '' || charger_current_text != '' || (charge_limit_ready && !charge_limit_settable && charge_limit_text != '') || (charge_current_ready && !charge_current_settable && charge_current_text != '')",
+  "charge_controls": "=charge_switch_ready || charge_limit_settable || charge_current_settable",
+  "climate_id": "=config.climate ?? ''",
+  "climate_ready": "=climate_id != '' && state(climate_id) != null && state(climate_id) != '' && state(climate_id) != 'unavailable' && state(climate_id) != 'unknown'",
+  "climate_state": "=climate_ready ? str(state(climate_id) ?? '') : ''",
+  "climate_on": "=climate_ready && climate_state != 'off'",
+  "climate_min": "=num(attr(climate_id, 'min_temp')) ?? 16",
+  "climate_max": "=num(attr(climate_id, 'max_temp')) ?? 30",
+  "climate_step": "=num(attr(climate_id, 'target_temp_step')) ?? 1",
+  "climate_current": "=climate_id == '' ? null : num(attr(climate_id, 'current_temperature'))",
+  "climate_target": "=clamp(num(attr(climate_id, 'temperature')) ?? climate_min, climate_min, climate_max)",
+  "climate_minus": "=clamp(climate_target - climate_step, climate_min, climate_max)",
+  "climate_plus": "=clamp(climate_target + climate_step, climate_min, climate_max)",
+  "climate_current_text": "=climate_current == null ? '' : (climate_current % 1 == 0 ? str(round(climate_current)) : fixed(climate_current, 1)) + '°'",
+  "climate_target_text": "=(climate_target % 1 == 0 ? str(round(climate_target)) : fixed(climate_target, 1)) + '°'",
+  "climate_info": "=(climate_on ? 'On' : 'Off') + (climate_current_text != '' ? ' · Inside ' + climate_current_text : '')",
+  "lock_id": "=config.lock ?? ''",
+  "lock_ready": "=lock_id != '' && state(lock_id) != null && state(lock_id) != '' && state(lock_id) != 'unavailable' && state(lock_id) != 'unknown'",
+  "lock_state": "=lock_ready ? str(state(lock_id) ?? '') : ''",
+  "lock_locked": "=lock_state == 'locked'",
+  "lock_hint": "=lock_state == 'locked' ? 'Locked' : lock_state == 'unlocked' ? 'Unlocked' : lock_state == '' ? '' : upper(slice(lock_state, 0, 1)) + slice(lock_state, 1)",
+  "frunk_id": "=config.frunk ?? ''",
+  "frunk_is_cover": "=slice(frunk_id, 0, 6) == 'cover.'",
+  "frunk_ready": "=frunk_id != '' && state(frunk_id) != null && state(frunk_id) != '' && state(frunk_id) != 'unavailable' && (!frunk_is_cover || state(frunk_id) != 'unknown')",
+  "frunk_state": "=frunk_ready ? str(state(frunk_id) ?? '') : ''",
+  "frunk_closed": "=frunk_state == 'closed'",
+  "frunk_hint": "=!frunk_ready || !frunk_is_cover || frunk_state == '' ? '' : upper(slice(frunk_state, 0, 1)) + slice(frunk_state, 1)",
+  "trunk_id": "=config.trunk ?? ''",
+  "trunk_is_cover": "=slice(trunk_id, 0, 6) == 'cover.'",
+  "trunk_ready": "=trunk_id != '' && state(trunk_id) != null && state(trunk_id) != '' && state(trunk_id) != 'unavailable' && (!trunk_is_cover || state(trunk_id) != 'unknown')",
+  "trunk_state": "=trunk_ready ? str(state(trunk_id) ?? '') : ''",
+  "trunk_closed": "=trunk_state == 'closed'",
+  "trunk_hint": "=!trunk_ready || !trunk_is_cover || trunk_state == '' ? '' : upper(slice(trunk_state, 0, 1)) + slice(trunk_state, 1)",
+  "flash_id": "=config.flash ?? ''",
+  "flash_ready": "=flash_id != '' && state(flash_id) != null && state(flash_id) != '' && state(flash_id) != 'unavailable'",
+  "honk_id": "=config.honk ?? ''",
+  "honk_ready": "=honk_id != '' && state(honk_id) != null && state(honk_id) != '' && state(honk_id) != 'unavailable'",
+  "any_action": "=lock_ready || frunk_ready || trunk_ready || flash_ready || honk_ready"
+ },
+ "child": {
+  "type": "column",
+  "align": "stretch",
+  "children": [
+   {
+    "type": "row",
+    "align": "center",
+    "children": [
+     {
+      "type": "text",
+      "text": "=title_text",
+      "flex": 1,
+      "size": "=size.name",
+      "weight": "semibold",
+      "max_lines": 1,
+      "color": "=skin.text"
+     },
+     {
+      "type": "box",
+      "padding": [
+       0,
+       0,
+       0,
+       10
+      ],
+      "child": {
+       "type": "box",
+       "visible": "=configured && pct != null",
+       "padding": [
+        6,
+        10
+       ],
+       "radius": 999,
+       "fill": "=alpha(ring_color, 0.16)",
+       "child": {
+        "type": "text",
+        "text": "=battery_text",
+        "size": "=size.state",
+        "weight": "semibold",
+        "color": "=ring_color",
+        "max_lines": 1
+       }
+      },
+      "visible": "=configured && pct != null"
+     }
+    ]
+   },
+   {
+    "type": "box",
+    "padding": [
+     10,
+     0,
+     0,
+     0
+    ],
+    "child": {
+     "type": "box",
+     "visible": "=!configured",
+     "padding": [
+      12,
+      14
+     ],
+     "radius": "=size.radius",
+     "fill": "=skin.box",
+     "child": {
+      "type": "row",
+      "align": "center",
+      "children": [
+       {
+        "type": "icon",
+        "icon": "mdi:car-electric",
+        "size": 24,
+        "color": "=skin.muted"
+       },
+       {
+        "type": "box",
+        "padding": [
+         0,
+         0,
+         0,
+         12
+        ],
+        "child": {
+         "type": "text",
+         "text": "Pick the car's entities in the card settings.",
+         "flex": 1,
+         "size": "=size.state",
+         "max_lines": 2,
+         "color": "=skin.text"
+        },
+        "flex": 1
+       }
+      ]
+     }
+    },
+    "visible": "=!configured"
+   },
+   {
+    "type": "box",
+    "padding": [
+     10,
+     0,
+     0,
+     0
+    ],
+    "child": {
+     "type": "box",
+     "visible": "=configured",
+     "padding": [
+      10,
+      12
+     ],
+     "radius": "=size.radius",
+     "fill": "=skin.box",
+     "child": {
+      "type": "row",
+      "align": "center",
+      "children": [
+       {
+        "type": "stack",
+        "children": [
+         {
+          "type": "arc",
+          "align": "center",
+          "value": "=ring_value",
+          "size": "=ring_size",
+          "width": 7,
+          "start": -90,
+          "sweep": 360,
+          "color": "=ring_color",
+          "track": "=alpha(skin.muted, 0.22)",
+          "animate": 600
+         },
+         {
+          "type": "column",
+          "align": "center",
+          "children": [
+           {
+            "type": "text",
+            "text": "=battery_text",
+            "size": "=ring_text_size",
+            "weight": "semibold",
+            "color": "=ring_color",
+            "max_lines": 1
+           },
+           {
+            "type": "icon",
+            "icon": "mdi:flash",
+            "size": 14,
+            "color": "=ring_color",
+            "visible": "=charging"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "box",
+        "padding": [
+         0,
+         0,
+         0,
+         12
+        ],
+        "child": {
+         "type": "column",
+         "align": "start",
+         "flex": 1,
+         "children": [
+          {
+           "type": "text",
+           "text": "=headline_text",
+           "size": "=size.name",
+           "weight": "semibold",
+           "max_lines": 1,
+           "color": "=headline_color"
+          },
+          {
+           "type": "box",
+           "padding": [
+            2,
+            0,
+            0,
+            0
+           ],
+           "child": {
+            "type": "text",
+            "text": "=sub_text",
+            "visible": "=sub_text != ''",
+            "size": "=size.state",
+            "max_lines": 2,
+            "color": "=skin.muted"
+           },
+           "visible": "=sub_text != ''"
+          }
+         ]
+        },
+        "flex": 1
+       }
+      ]
+     }
+    },
+    "visible": "=configured"
+   },
+   {
+    "type": "box",
+    "padding": [
+     10,
+     0,
+     0,
+     0
+    ],
+    "child": {
+     "type": "box",
+     "visible": "=charge_controls",
+     "fill": "=skin.box",
+     "padding": [
+      10,
+      12
+     ],
+     "radius": "=size.radius",
+     "child": {
+      "type": "column",
+      "align": "stretch",
+      "children": [
+       {
+        "type": "text",
+        "text": "Charge",
+        "size": "=size.state",
+        "weight": "semibold",
+        "color": "=skin.muted",
+        "max_lines": 1
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "row",
+         "visible": "=charge_switch_ready",
+         "align": "center",
+         "children": [
+          {
+           "type": "icon",
+           "icon": "mdi:ev-station",
+           "size": 20,
+           "color": "=charge_on ? '#4caf50' : skin.muted"
+          },
+          {
+           "type": "box",
+           "padding": [
+            0,
+            0,
+            0,
+            10
+           ],
+           "child": {
+            "type": "text",
+            "text": "=charge_on ? 'Charging on' : 'Charging off'",
+            "flex": 1,
+            "size": "=size.state",
+            "weight": "semibold",
+            "color": "=skin.text",
+            "max_lines": 1
+           },
+           "flex": 1
+          },
+          {
+           "type": "box",
+           "padding": [
+            0,
+            0,
+            0,
+            10
+           ],
+           "child": {
+            "type": "row",
+            "align": "center",
+            "children": [
+             {
+              "type": "box",
+              "visible": "=!charge_on",
+              "padding": [
+               8,
+               14
+              ],
+              "radius": 999,
+              "fill": "=alpha('#4caf50', 0.18)",
+              "tap": {
+               "action": "perform-action",
+               "perform_action": "switch.turn_on",
+               "target": {
+                "entity_id": "=charge_switch_id"
+               }
+              },
+              "child": {
+               "type": "text",
+               "text": "Start charging",
+               "size": "=size.state",
+               "weight": "semibold",
+               "color": "#4caf50",
+               "max_lines": 1
+              }
+             },
+             {
+              "type": "box",
+              "visible": "=charge_on",
+              "padding": [
+               8,
+               14
+              ],
+              "radius": 999,
+              "fill": "=alpha(skin.muted, 0.18)",
+              "tap": {
+               "action": "perform-action",
+               "perform_action": "switch.turn_off",
+               "target": {
+                "entity_id": "=charge_switch_id"
+               }
+              },
+              "child": {
+               "type": "text",
+               "text": "Stop charging",
+               "size": "=size.state",
+               "weight": "semibold",
+               "color": "=skin.text",
+               "max_lines": 1
+              }
+             }
+            ]
+           }
+          }
+         ]
+        },
+        "visible": "=charge_switch_ready"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=charge_limit_settable",
+         "child": {
+          "type": "column",
+          "align": "stretch",
+          "children": [
+           {
+            "type": "row",
+            "align": "center",
+            "children": [
+             {
+              "type": "text",
+              "text": "Charge limit",
+              "flex": 1,
+              "size": "=size.state",
+              "color": "=skin.muted",
+              "max_lines": 1
+             },
+             {
+              "type": "box",
+              "padding": [
+               0,
+               0,
+               0,
+               8
+              ],
+              "child": {
+               "type": "text",
+               "text": "=charge_limit_text",
+               "size": "=size.state",
+               "weight": "semibold",
+               "color": "=skin.text",
+               "max_lines": 1
+              }
+             }
+            ]
+           },
+           {
+            "type": "box",
+            "padding": [
+             4,
+             0,
+             0,
+             0
+            ],
+            "child": {
+             "type": "slider",
+             "value": "=charge_limit_value",
+             "min": "=charge_limit_min",
+             "max": "=charge_limit_max",
+             "step": "=charge_limit_step",
+             "color": "#59aeae",
+             "track": "=alpha(skin.muted, 0.25)",
+             "on_change": {
+              "action": "perform-action",
+              "perform_action": "number.set_value",
+              "target": {
+               "entity_id": "=charge_limit_id"
+              },
+              "data": {
+               "value": "=value"
+              }
+             }
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=charge_limit_settable"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=charge_current_settable",
+         "child": {
+          "type": "column",
+          "align": "stretch",
+          "children": [
+           {
+            "type": "row",
+            "align": "center",
+            "children": [
+             {
+              "type": "text",
+              "text": "Charge current",
+              "flex": 1,
+              "size": "=size.state",
+              "color": "=skin.muted",
+              "max_lines": 1
+             },
+             {
+              "type": "box",
+              "padding": [
+               0,
+               0,
+               0,
+               8
+              ],
+              "child": {
+               "type": "text",
+               "text": "=charge_current_text",
+               "size": "=size.state",
+               "weight": "semibold",
+               "color": "=skin.text",
+               "max_lines": 1
+              }
+             }
+            ]
+           },
+           {
+            "type": "box",
+            "padding": [
+             4,
+             0,
+             0,
+             0
+            ],
+            "child": {
+             "type": "slider",
+             "value": "=charge_current_value",
+             "min": "=charge_current_min",
+             "max": "=charge_current_max",
+             "step": "=charge_current_step",
+             "color": "#59aeae",
+             "track": "=alpha(skin.muted, 0.25)",
+             "on_change": {
+              "action": "perform-action",
+              "perform_action": "number.set_value",
+              "target": {
+               "entity_id": "=charge_current_id"
+              },
+              "data": {
+               "value": "=value"
+              }
+             }
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=charge_current_settable"
+       }
+      ]
+     }
+    },
+    "visible": "=charge_controls"
+   },
+   {
+    "type": "box",
+    "padding": [
+     10,
+     0,
+     0,
+     0
+    ],
+    "child": {
+     "type": "box",
+     "visible": "=any_detail",
+     "fill": "=skin.box",
+     "padding": [
+      10,
+      12
+     ],
+     "radius": "=size.radius",
+     "child": {
+      "type": "column",
+      "align": "stretch",
+      "children": [
+       {
+        "type": "text",
+        "text": "Charging details",
+        "size": "=size.state",
+        "weight": "semibold",
+        "color": "=skin.muted",
+        "max_lines": 1
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=charger_power_ready && charger_power_text != ''",
+         "padding": [
+          3,
+          0
+         ],
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "text",
+            "text": "Power",
+            "flex": 1,
+            "size": "=size.state",
+            "color": "=skin.muted",
+            "max_lines": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "=charger_power_text",
+             "size": "=size.state",
+             "weight": "medium",
+             "color": "=skin.text",
+             "max_lines": 1
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=charger_power_ready && charger_power_text != ''"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=charge_rate_ready && charge_rate_text != ''",
+         "padding": [
+          3,
+          0
+         ],
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "text",
+            "text": "Rate",
+            "flex": 1,
+            "size": "=size.state",
+            "color": "=skin.muted",
+            "max_lines": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "=charge_rate_text",
+             "size": "=size.state",
+             "weight": "medium",
+             "color": "=skin.text",
+             "max_lines": 1
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=charge_rate_ready && charge_rate_text != ''"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=charge_energy_ready && charge_energy_text != ''",
+         "padding": [
+          3,
+          0
+         ],
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "text",
+            "text": "Energy added",
+            "flex": 1,
+            "size": "=size.state",
+            "color": "=skin.muted",
+            "max_lines": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "=charge_energy_text",
+             "size": "=size.state",
+             "weight": "medium",
+             "color": "=skin.text",
+             "max_lines": 1
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=charge_energy_ready && charge_energy_text != ''"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=charger_voltage_ready && charger_voltage_text != ''",
+         "padding": [
+          3,
+          0
+         ],
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "text",
+            "text": "Voltage",
+            "flex": 1,
+            "size": "=size.state",
+            "color": "=skin.muted",
+            "max_lines": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "=charger_voltage_text",
+             "size": "=size.state",
+             "weight": "medium",
+             "color": "=skin.text",
+             "max_lines": 1
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=charger_voltage_ready && charger_voltage_text != ''"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=charger_current_ready && charger_current_text != ''",
+         "padding": [
+          3,
+          0
+         ],
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "text",
+            "text": "Current",
+            "flex": 1,
+            "size": "=size.state",
+            "color": "=skin.muted",
+            "max_lines": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "=charger_current_text",
+             "size": "=size.state",
+             "weight": "medium",
+             "color": "=skin.text",
+             "max_lines": 1
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=charger_current_ready && charger_current_text != ''"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=charge_limit_ready && !charge_limit_settable && charge_limit_text != ''",
+         "padding": [
+          3,
+          0
+         ],
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "text",
+            "text": "Charge limit",
+            "flex": 1,
+            "size": "=size.state",
+            "color": "=skin.muted",
+            "max_lines": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "=charge_limit_text",
+             "size": "=size.state",
+             "weight": "medium",
+             "color": "=skin.text",
+             "max_lines": 1
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=charge_limit_ready && !charge_limit_settable && charge_limit_text != ''"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=charge_current_ready && !charge_current_settable && charge_current_text != ''",
+         "padding": [
+          3,
+          0
+         ],
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "text",
+            "text": "Charge current limit",
+            "flex": 1,
+            "size": "=size.state",
+            "color": "=skin.muted",
+            "max_lines": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "=charge_current_text",
+             "size": "=size.state",
+             "weight": "medium",
+             "color": "=skin.text",
+             "max_lines": 1
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=charge_current_ready && !charge_current_settable && charge_current_text != ''"
+       }
+      ]
+     }
+    },
+    "visible": "=any_detail"
+   },
+   {
+    "type": "box",
+    "padding": [
+     10,
+     0,
+     0,
+     0
+    ],
+    "child": {
+     "type": "box",
+     "visible": "=climate_ready",
+     "fill": "=skin.box",
+     "padding": [
+      10,
+      12
+     ],
+     "radius": "=size.radius",
+     "child": {
+      "type": "column",
+      "align": "stretch",
+      "children": [
+       {
+        "type": "text",
+        "text": "Climate",
+        "size": "=size.state",
+        "weight": "semibold",
+        "color": "=skin.muted",
+        "max_lines": 1
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "row",
+         "align": "center",
+         "children": [
+          {
+           "type": "icon",
+           "icon": "mdi:thermostat",
+           "size": 20,
+           "color": "=climate_on ? '#59aeae' : skin.muted"
+          },
+          {
+           "type": "box",
+           "padding": [
+            0,
+            0,
+            0,
+            10
+           ],
+           "child": {
+            "type": "text",
+            "text": "=climate_info",
+            "flex": 1,
+            "size": "=size.state",
+            "weight": "semibold",
+            "color": "=skin.text",
+            "max_lines": 1
+           },
+           "flex": 1
+          },
+          {
+           "type": "box",
+           "padding": [
+            0,
+            0,
+            0,
+            10
+           ],
+           "child": {
+            "type": "row",
+            "align": "center",
+            "children": [
+             {
+              "type": "box",
+              "visible": "=!climate_on",
+              "padding": [
+               8,
+               14
+              ],
+              "radius": 999,
+              "fill": "=alpha('#59aeae', 0.18)",
+              "tap": {
+               "action": "perform-action",
+               "perform_action": "climate.turn_on",
+               "target": {
+                "entity_id": "=climate_id"
+               }
+              },
+              "child": {
+               "type": "text",
+               "text": "Turn on",
+               "size": "=size.state",
+               "weight": "semibold",
+               "color": "#59aeae",
+               "max_lines": 1
+              }
+             },
+             {
+              "type": "box",
+              "visible": "=climate_on",
+              "padding": [
+               8,
+               14
+              ],
+              "radius": 999,
+              "fill": "=alpha(skin.muted, 0.18)",
+              "tap": {
+               "action": "perform-action",
+               "perform_action": "climate.turn_off",
+               "target": {
+                "entity_id": "=climate_id"
+               }
+              },
+              "child": {
+               "type": "text",
+               "text": "Turn off",
+               "size": "=size.state",
+               "weight": "semibold",
+               "color": "=skin.text",
+               "max_lines": 1
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "row",
+         "align": "center",
+         "children": [
+          {
+           "type": "box",
+           "width": 38,
+           "height": 38,
+           "radius": 999,
+           "fill": "=alpha(skin.muted, 0.16)",
+           "align": "center",
+           "tap": {
+            "action": "perform-action",
+            "perform_action": "climate.set_temperature",
+            "target": {
+             "entity_id": "=climate_id"
+            },
+            "data": {
+             "temperature": "=climate_minus"
+            }
+           },
+           "child": {
+            "type": "icon",
+            "icon": "mdi:minus",
+            "size": 20,
+            "color": "=skin.text"
+           }
+          },
+          {
+           "type": "box",
+           "padding": [
+            0,
+            0,
+            0,
+            8
+           ],
+           "child": {
+            "type": "text",
+            "text": "=climate_target_text",
+            "flex": 1,
+            "align": "center",
+            "size": "=size.name * 1.25",
+            "weight": "semibold",
+            "color": "=skin.text",
+            "max_lines": 1
+           },
+           "flex": 1
+          },
+          {
+           "type": "box",
+           "padding": [
+            0,
+            0,
+            0,
+            8
+           ],
+           "child": {
+            "type": "box",
+            "width": 38,
+            "height": 38,
+            "radius": 999,
+            "fill": "=alpha(skin.muted, 0.16)",
+            "align": "center",
+            "tap": {
+             "action": "perform-action",
+             "perform_action": "climate.set_temperature",
+             "target": {
+              "entity_id": "=climate_id"
+             },
+             "data": {
+              "temperature": "=climate_plus"
+             }
+            },
+            "child": {
+             "type": "icon",
+             "icon": "mdi:plus",
+             "size": 20,
+             "color": "=skin.text"
+            }
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "visible": "=climate_ready"
+   },
+   {
+    "type": "box",
+    "padding": [
+     10,
+     0,
+     0,
+     0
+    ],
+    "child": {
+     "type": "box",
+     "visible": "=any_action",
+     "fill": "=skin.box",
+     "padding": [
+      10,
+      12
+     ],
+     "radius": "=size.radius",
+     "child": {
+      "type": "column",
+      "align": "stretch",
+      "children": [
+       {
+        "type": "text",
+        "text": "Controls",
+        "size": "=size.state",
+        "weight": "semibold",
+        "color": "=skin.muted",
+        "max_lines": 1
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=lock_ready && lock_locked",
+         "padding": [
+          10,
+          12
+         ],
+         "radius": "=size.radius",
+         "fill": "=alpha(skin.muted, 0.08)",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "lock.unlock",
+          "target": {
+           "entity_id": "=lock_id"
+          },
+          "confirmation": {
+           "text": "='Unlock ' + title_text + '?'"
+          }
+         },
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "mdi:lock-open-variant",
+            "size": 20,
+            "color": "#59aeae"
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Unlock",
+             "flex": 1,
+             "size": "=size.state",
+             "weight": "semibold",
+             "color": "=skin.text",
+             "max_lines": 1
+            },
+            "flex": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Locked",
+             "size": "=size.state",
+             "color": "=skin.muted",
+             "max_lines": 1
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=lock_ready && lock_locked"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=lock_ready && !lock_locked",
+         "padding": [
+          10,
+          12
+         ],
+         "radius": "=size.radius",
+         "fill": "=alpha(skin.muted, 0.08)",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "lock.lock",
+          "target": {
+           "entity_id": "=lock_id"
+          },
+          "confirmation": {
+           "text": "='Lock ' + title_text + '?'"
+          }
+         },
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "mdi:lock",
+            "size": 20,
+            "color": "#59aeae"
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Lock",
+             "flex": 1,
+             "size": "=size.state",
+             "weight": "semibold",
+             "color": "=skin.text",
+             "max_lines": 1
+            },
+            "flex": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "=lock_hint",
+             "size": "=size.state",
+             "color": "=skin.muted",
+             "max_lines": 1,
+             "visible": "=lock_hint != ''"
+            },
+            "visible": "=lock_hint != ''"
+           }
+          ]
+         }
+        },
+        "visible": "=lock_ready && !lock_locked"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=frunk_ready && frunk_is_cover && frunk_closed",
+         "padding": [
+          10,
+          12
+         ],
+         "radius": "=size.radius",
+         "fill": "=alpha(skin.muted, 0.08)",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "cover.open_cover",
+          "target": {
+           "entity_id": "=frunk_id"
+          }
+         },
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "mdi:car-door",
+            "size": 20,
+            "color": "#59aeae"
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Open frunk",
+             "flex": 1,
+             "size": "=size.state",
+             "weight": "semibold",
+             "color": "=skin.text",
+             "max_lines": 1
+            },
+            "flex": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Closed",
+             "size": "=size.state",
+             "color": "=skin.muted",
+             "max_lines": 1
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=frunk_ready && frunk_is_cover && frunk_closed"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=frunk_ready && frunk_is_cover && !frunk_closed",
+         "padding": [
+          10,
+          12
+         ],
+         "radius": "=size.radius",
+         "fill": "=alpha(skin.muted, 0.08)",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "cover.close_cover",
+          "target": {
+           "entity_id": "=frunk_id"
+          }
+         },
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "mdi:car-door",
+            "size": 20,
+            "color": "#59aeae"
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Close frunk",
+             "flex": 1,
+             "size": "=size.state",
+             "weight": "semibold",
+             "color": "=skin.text",
+             "max_lines": 1
+            },
+            "flex": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "=frunk_hint",
+             "size": "=size.state",
+             "color": "=skin.muted",
+             "max_lines": 1,
+             "visible": "=frunk_hint != ''"
+            },
+            "visible": "=frunk_hint != ''"
+           }
+          ]
+         }
+        },
+        "visible": "=frunk_ready && frunk_is_cover && !frunk_closed"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=frunk_ready && !frunk_is_cover",
+         "padding": [
+          10,
+          12
+         ],
+         "radius": "=size.radius",
+         "fill": "=alpha(skin.muted, 0.08)",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "button.press",
+          "target": {
+           "entity_id": "=frunk_id"
+          }
+         },
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "mdi:car-door",
+            "size": 20,
+            "color": "#59aeae"
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Open frunk",
+             "flex": 1,
+             "size": "=size.state",
+             "weight": "semibold",
+             "color": "=skin.text",
+             "max_lines": 1
+            },
+            "flex": 1
+           }
+          ]
+         }
+        },
+        "visible": "=frunk_ready && !frunk_is_cover"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=trunk_ready && trunk_is_cover && trunk_closed",
+         "padding": [
+          10,
+          12
+         ],
+         "radius": "=size.radius",
+         "fill": "=alpha(skin.muted, 0.08)",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "cover.open_cover",
+          "target": {
+           "entity_id": "=trunk_id"
+          }
+         },
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "mdi:car-back",
+            "size": 20,
+            "color": "#59aeae"
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Open trunk",
+             "flex": 1,
+             "size": "=size.state",
+             "weight": "semibold",
+             "color": "=skin.text",
+             "max_lines": 1
+            },
+            "flex": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Closed",
+             "size": "=size.state",
+             "color": "=skin.muted",
+             "max_lines": 1
+            }
+           }
+          ]
+         }
+        },
+        "visible": "=trunk_ready && trunk_is_cover && trunk_closed"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=trunk_ready && trunk_is_cover && !trunk_closed",
+         "padding": [
+          10,
+          12
+         ],
+         "radius": "=size.radius",
+         "fill": "=alpha(skin.muted, 0.08)",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "cover.close_cover",
+          "target": {
+           "entity_id": "=trunk_id"
+          }
+         },
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "mdi:car-back",
+            "size": 20,
+            "color": "#59aeae"
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Close trunk",
+             "flex": 1,
+             "size": "=size.state",
+             "weight": "semibold",
+             "color": "=skin.text",
+             "max_lines": 1
+            },
+            "flex": 1
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "=trunk_hint",
+             "size": "=size.state",
+             "color": "=skin.muted",
+             "max_lines": 1,
+             "visible": "=trunk_hint != ''"
+            },
+            "visible": "=trunk_hint != ''"
+           }
+          ]
+         }
+        },
+        "visible": "=trunk_ready && trunk_is_cover && !trunk_closed"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=trunk_ready && !trunk_is_cover",
+         "padding": [
+          10,
+          12
+         ],
+         "radius": "=size.radius",
+         "fill": "=alpha(skin.muted, 0.08)",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "button.press",
+          "target": {
+           "entity_id": "=trunk_id"
+          }
+         },
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "mdi:car-back",
+            "size": 20,
+            "color": "#59aeae"
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Open trunk",
+             "flex": 1,
+             "size": "=size.state",
+             "weight": "semibold",
+             "color": "=skin.text",
+             "max_lines": 1
+            },
+            "flex": 1
+           }
+          ]
+         }
+        },
+        "visible": "=trunk_ready && !trunk_is_cover"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=flash_ready",
+         "padding": [
+          10,
+          12
+         ],
+         "radius": "=size.radius",
+         "fill": "=alpha(skin.muted, 0.08)",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "button.press",
+          "target": {
+           "entity_id": "=flash_id"
+          },
+          "confirmation": {
+           "text": "='Flash the lights of ' + title_text + '?'"
+          }
+         },
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "mdi:flash",
+            "size": 20,
+            "color": "#59aeae"
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Flash lights",
+             "flex": 1,
+             "size": "=size.state",
+             "weight": "semibold",
+             "color": "=skin.text",
+             "max_lines": 1
+            },
+            "flex": 1
+           }
+          ]
+         }
+        },
+        "visible": "=flash_ready"
+       },
+       {
+        "type": "box",
+        "padding": [
+         8,
+         0,
+         0,
+         0
+        ],
+        "child": {
+         "type": "box",
+         "visible": "=honk_ready",
+         "padding": [
+          10,
+          12
+         ],
+         "radius": "=size.radius",
+         "fill": "=alpha(skin.muted, 0.08)",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "button.press",
+          "target": {
+           "entity_id": "=honk_id"
+          },
+          "confirmation": {
+           "text": "='Honk the horn of ' + title_text + '?'"
+          }
+         },
+         "child": {
+          "type": "row",
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "mdi:bullhorn",
+            "size": 20,
+            "color": "#59aeae"
+           },
+           {
+            "type": "box",
+            "padding": [
+             0,
+             0,
+             0,
+             8
+            ],
+            "child": {
+             "type": "text",
+             "text": "Honk horn",
+             "flex": 1,
+             "size": "=size.state",
+             "weight": "semibold",
+             "color": "=skin.text",
+             "max_lines": 1
+            },
+            "flex": 1
+           }
+          ]
+         }
+        },
+        "visible": "=honk_ready"
+       }
+      ]
+     }
+    },
+    "visible": "=any_action"
+   }
+  ]
+ }
+}

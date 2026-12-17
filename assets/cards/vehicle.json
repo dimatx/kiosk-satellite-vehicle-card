@@ -1,0 +1,212 @@
+{
+ "type": "box",
+ "align": "top-left",
+ "padding": "=tiny ? [4, 4] : [10, 12]",
+ "radius": "=size.radius",
+ "let": {
+  "battery_id": "=config.battery_level ?? ''",
+  "range_id": "=config.battery_range ?? ''",
+  "charging_id": "=config.charging ?? ''",
+  "eta_id": "=config.time_to_full ?? ''",
+  "configured": "=battery_id != ''",
+  "pct": "=battery_id == '' ? null : num(state(battery_id))",
+  "battery_text": "=pct == null ? '--' : str(round(pct)) + '%'",
+  "ring_value": "=pct == null ? 0 : clamp(pct / 100, 0, 1)",
+  "charging_state": "=charging_id == '' ? '' : str(state(charging_id) ?? '')",
+  "charging": "=contains(['charging', 'starting', 'on'], charging_state)",
+  "status_text": "=charging_state == 'starting' ? 'Starting to charge' : charging_state == 'charging' || charging_state == 'on' ? 'Charging' : charging_state == 'stopped' ? 'Charge stopped' : charging_state == 'complete' ? 'Charge complete' : charging_state == 'disconnected' ? 'Unplugged' : charging_state == 'no_power' ? 'No power' : charging_state == 'off' ? 'Not charging' : charging_state == '' || charging_state == 'unknown' || charging_state == 'unavailable' ? '' : upper(slice(charging_state, 0, 1)) + slice(charging_state, 1)",
+  "status_color": "=charging ? '#4caf50' : charging_state == 'complete' ? '#59aeae' : skin.muted",
+  "ring_color": "=charging ? '#4caf50' : pct != null && pct <= 10 ? '#ef5350' : pct != null && pct <= 20 ? '#f59e0b' : pct != null ? '#59aeae' : skin.muted",
+  "range_value": "=range_id == '' ? null : num(state(range_id))",
+  "range_unit": "=range_id == '' ? '' : (attr(range_id, 'unit_of_measurement') ?? '')",
+  "range_text": "=range_value == null ? '' : str(round(range_value)) + (range_unit == '' ? '' : ' ' + range_unit)",
+  "eta_raw": "=eta_id == '' ? null : state(eta_id)",
+  "eta_minutes": "=charging && eta_raw != null && eta_raw != 'unknown' && eta_raw != 'unavailable' ? minutes_until(eta_raw) : null",
+  "eta_h": "=eta_minutes == null ? 0 : floor(eta_minutes / 60)",
+  "eta_m": "=eta_minutes == null ? 0 : eta_minutes % 60",
+  "eta_text": "=eta_minutes == null || eta_minutes <= 0 ? '' : eta_h > 0 ? str(eta_h) + ' h' + (eta_m > 0 ? ' ' + str(eta_m) + ' min' : '') : str(eta_m) + ' min'",
+  "detail_text": "=!configured ? '' : charging && eta_text != '' ? 'Full in ' + eta_text : range_text",
+  "headline_text": "=!configured ? 'Pick a battery sensor in settings' : status_text != '' ? status_text : (detail_text != '' ? detail_text : battery_text)",
+  "sub_text": "=!configured ? '' : status_text != '' ? detail_text : ''",
+  "headline_color": "=!configured ? skin.muted : status_text != '' ? status_color : skin.text",
+  "title_text": "=(config.vehicle_name ?? '') != '' ? config.vehicle_name : 'Vehicle'",
+  "ring_size": "=size.disc * 1.6",
+  "ring_text_size": "=size.name * 1.05",
+  "columns": "=config.grid_options.columns ?? 12",
+  "tiny": "=columns <= 2"
+ },
+ "child": {
+  "type": "column",
+  "align": "stretch",
+  "children": [
+   {
+    "type": "column",
+    "visible": "=tiny",
+    "align": "center",
+    "children": [
+     {
+      "type": "stack",
+      "children": [
+       {
+        "type": "arc",
+        "align": "center",
+        "value": "=ring_value",
+        "size": "=ring_size",
+        "width": 7,
+        "start": -90,
+        "sweep": 360,
+        "color": "=ring_color",
+        "track": "=alpha(skin.muted, 0.22)",
+        "animate": 600
+       },
+       {
+        "type": "column",
+        "align": "center",
+        "children": [
+         {
+          "type": "text",
+          "text": "=battery_text",
+          "size": "=ring_text_size",
+          "weight": "semibold",
+          "color": "=ring_color",
+          "max_lines": 1
+         },
+         {
+          "type": "icon",
+          "icon": "mdi:flash",
+          "size": 14,
+          "color": "=ring_color",
+          "visible": "=charging"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "box",
+      "padding": [
+       4,
+       0,
+       0,
+       0
+      ],
+      "child": {
+       "type": "text",
+       "text": "=title_text",
+       "size": "=size.state",
+       "max_lines": 1,
+       "color": "=skin.muted"
+      }
+     }
+    ]
+   },
+   {
+    "type": "row",
+    "visible": "=!tiny",
+    "align": "center",
+    "children": [
+     {
+      "type": "stack",
+      "children": [
+       {
+        "type": "arc",
+        "align": "center",
+        "value": "=ring_value",
+        "size": "=ring_size",
+        "width": 7,
+        "start": -90,
+        "sweep": 360,
+        "color": "=ring_color",
+        "track": "=alpha(skin.muted, 0.22)",
+        "animate": 600
+       },
+       {
+        "type": "column",
+        "align": "center",
+        "children": [
+         {
+          "type": "text",
+          "text": "=battery_text",
+          "size": "=ring_text_size",
+          "weight": "semibold",
+          "color": "=ring_color",
+          "max_lines": 1
+         },
+         {
+          "type": "icon",
+          "icon": "mdi:flash",
+          "size": 14,
+          "color": "=ring_color",
+          "visible": "=charging"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "box",
+      "padding": [
+       0,
+       0,
+       0,
+       12
+      ],
+      "child": {
+       "type": "column",
+       "align": "start",
+       "flex": 1,
+       "children": [
+        {
+         "type": "text",
+         "text": "=title_text",
+         "size": "=size.name",
+         "weight": "semibold",
+         "line_height": 1.15,
+         "max_lines": 1,
+         "color": "=skin.text"
+        },
+        {
+         "type": "box",
+         "padding": [
+          2,
+          0,
+          0,
+          0
+         ],
+         "child": {
+          "type": "text",
+          "text": "=headline_text",
+          "size": "=size.state",
+          "weight": "semibold",
+          "line_height": 1.2,
+          "max_lines": 1,
+          "color": "=headline_color"
+         }
+        },
+        {
+         "type": "box",
+         "padding": [
+          2,
+          0,
+          0,
+          0
+         ],
+         "child": {
+          "type": "text",
+          "text": "=sub_text",
+          "visible": "=sub_text != ''",
+          "size": "=size.state",
+          "max_lines": 1,
+          "color": "=skin.muted"
+         },
+         "visible": "=sub_text != ''"
+        }
+       ]
+      },
+      "flex": 1
+     }
+    ]
+   }
+  ]
+ }
+}

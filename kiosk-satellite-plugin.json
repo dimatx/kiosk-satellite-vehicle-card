@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "ks-vehicle-card",
+  "name": "Vehicle card",
+  "icon": "icon.png",
+  "version": "0.1.0",
+  "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.18",
+  "description": "A Home Assistant car on your dashboard: battery, charging and range at a glance.",
+  "author": "dimatx",
+  "license": "MIT",
+  "capabilities": [
+    "dashboard.card"
+  ],
+  "dashboard": {
+    "cards": [
+      {
+        "key": "vehicle",
+        "name": "Vehicle",
+        "description": "Battery, charging and range at a glance, with controls for your car.",
+        "icon": "mdi:car-electric",
+        "group": "controls",
+        "template": "cards/vehicle.json",
+        "size": {
+          "columns": 12,
+          "rows": "auto"
+        },
+        "popup": {
+          "template": "cards/vehicle-details.json",
+          "name": "Vehicle",
+          "icon": "mdi:car-electric"
+        },
+        "settings": [
+          {
+            "key": "vehicle_name",
+            "type": "text",
+            "name": "Vehicle name",
+            "default": ""
+          },
+          {
+            "key": "battery_level",
+            "type": "entity",
+            "name": "Battery level",
+            "domains": [
+              "sensor",
+              "number"
+            ],
+            "default": ""
+          },
+          {
+            "key": "battery_range",
+            "type": "entity",
+            "name": "Range",
+            "domains": [
+              "sensor",
+              "number"
+            ],
+            "default": ""
+          },
+          {
+            "key": "charging",
+            "type": "entity",
+            "name": "Charging state",
+            "domains": [
+              "sensor",
+              "binary_sensor",
+              "switch"
+            ],
+            "default": ""
+          },
+          {
+            "key": "time_to_full",
+            "type": "entity",
+            "name": "Time to full charge",
+            "domains": [
+              "sensor"
+            ],
+            "default": ""
+          },
+          {
+            "key": "charge_switch",
+            "type": "entity",
+            "name": "Charging switch",
+            "domains": [
+              "switch"
+            ],
+            "default": ""
+          },
+          {
+            "key": "charge_limit",
+            "type": "entity",
+            "name": "Charge limit",
+            "domains": [
+              "number",
+              "sensor"
+            ],
+            "default": ""
+          },
+          {
+            "key": "charge_current",
+            "type": "entity",
+            "name": "Charge current limit",
+            "domains": [
+              "number",
+              "sensor"
+            ],
+            "default": ""
+          },
+          {
+            "key": "charger_power",
+            "type": "entity",
+            "name": "Charger power",
+            "domains": [
+              "sensor",
+              "number"
+            ],
+            "default": ""
+          },
+          {
+            "key": "charge_rate",
+            "type": "entity",
+            "name": "Charge rate",
+            "domains": [
+              "sensor",
+              "number"
+            ],
+            "default": ""
+          },
+          {
+            "key": "charge_energy",
+            "type": "entity",
+            "name": "Energy added",
+            "domains": [
+              "sensor",
+              "number"
+            ],
+            "default": ""
+          },
+          {
+            "key": "charger_voltage",
+            "type": "entity",
+            "name": "Charger voltage",
+            "domains": [
+              "sensor",
+              "number"
+            ],
+            "default": ""
+          },
+          {
+            "key": "charger_current",
+            "type": "entity",
+            "name": "Charger current",
+            "domains": [
+              "sensor",
+              "number"
+            ],
+            "default": ""
+          },
+          {
+            "key": "lock",
+            "type": "entity",
+            "name": "Lock",
+            "domains": [
+              "lock"
+            ],
+            "default": ""
+          },
+          {
+            "key": "climate",
+            "type": "entity",
+            "name": "Climate",
+            "domains": [
+              "climate"
+            ],
+            "default": ""
+          },
+          {
+            "key": "frunk",
+            "type": "entity",
+            "name": "Frunk",
+            "domains": [
+              "cover",
+              "button"
+            ],
+            "default": ""
+          },
+          {
+            "key": "trunk",
+            "type": "entity",
+            "name": "Trunk",
+            "domains": [
+              "cover",
+              "button"
+            ],
+            "default": ""
+          },
+          {
+            "key": "flash",
+            "type": "entity",
+            "name": "Flash lights",
+            "domains": [
+              "button"
+            ],
+            "default": ""
+          },
+          {
+            "key": "honk",
+            "type": "entity",
+            "name": "Honk horn",
+            "domains": [
+              "button"
+            ],
+            "default": ""
+          }
+        ]
+      }
+    ]
+  }
+}
