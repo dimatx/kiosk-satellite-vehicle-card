@@ -31,8 +31,6 @@
   "range_unit": "=range_id == '' ? '' : (attr(range_id, 'unit_of_measurement') ?? '')",
   "range_text": "=range_value == null ? '' : str(round(range_value)) + (range_unit == '' ? '' : ' ' + range_unit)",
   "limit_pct": "=limit_id == '' ? null : num(state(limit_id))",
-  "charge_target": "=pct == null ? 0 : limit_pct == null ? 100 : clamp(limit_pct, pct, 100)",
-  "ring_sweep": "=pct == null ? 0 : 360 * (charge_target - pct) / 100",
   "eta_raw": "=eta_id == '' ? null : state(eta_id)",
   "eta_number": "=eta_raw == null ? null : num(eta_raw)",
   "eta_unit": "=eta_id == '' ? '' : lower(str(attr(eta_id, 'unit_of_measurement') ?? ''))",
@@ -77,12 +75,6 @@
           "follow": "=ring_value",
           "duration": 600
          },
-         "grow": {
-          "from": 0,
-          "to": 1,
-          "period": 2000,
-          "while": "=charging"
-         },
          "pulse": {
           "wave": true,
           "min": 0,
@@ -113,32 +105,6 @@
           "width": "=ring_width * 100 / ring_size",
           "cap": "round",
           "opacity": "=charging ? 0.55 + 0.45 * anim.pulse : 1"
-         },
-         {
-          "type": "arc",
-          "cx": 50,
-          "cy": 50,
-          "r": "=50 - ring_width * 50 / ring_size",
-          "start": "=-90 + 360 * ring_value",
-          "sweep": "=ring_sweep",
-          "stroke": "=ring_color",
-          "width": "=ring_width * 100 / ring_size",
-          "cap": "butt",
-          "visible": "=charging && ring_sweep > 0",
-          "opacity": "=0.15 + 0.5 * anim.pulse"
-         },
-         {
-          "type": "arc",
-          "cx": 50,
-          "cy": 50,
-          "r": "=50 - ring_width * 50 / ring_size",
-          "start": "=-90 + 360 * ring_value",
-          "sweep": "=ring_sweep * anim.grow",
-          "stroke": "=mix(ring_color, 'white', 0.7)",
-          "width": "=ring_width * 100 / ring_size",
-          "cap": "butt",
-          "visible": "=charging && ring_sweep > 0",
-          "opacity": "=1 - anim.grow * anim.grow"
          }
         ]
        },
@@ -206,12 +172,6 @@
           "follow": "=ring_value",
           "duration": 600
          },
-         "grow": {
-          "from": 0,
-          "to": 1,
-          "period": 2000,
-          "while": "=charging"
-         },
          "pulse": {
           "wave": true,
           "min": 0,
@@ -242,32 +202,6 @@
           "width": "=ring_width * 100 / ring_size",
           "cap": "round",
           "opacity": "=charging ? 0.55 + 0.45 * anim.pulse : 1"
-         },
-         {
-          "type": "arc",
-          "cx": 50,
-          "cy": 50,
-          "r": "=50 - ring_width * 50 / ring_size",
-          "start": "=-90 + 360 * ring_value",
-          "sweep": "=ring_sweep",
-          "stroke": "=ring_color",
-          "width": "=ring_width * 100 / ring_size",
-          "cap": "butt",
-          "visible": "=charging && ring_sweep > 0",
-          "opacity": "=0.15 + 0.5 * anim.pulse"
-         },
-         {
-          "type": "arc",
-          "cx": 50,
-          "cy": 50,
-          "r": "=50 - ring_width * 50 / ring_size",
-          "start": "=-90 + 360 * ring_value",
-          "sweep": "=ring_sweep * anim.grow",
-          "stroke": "=mix(ring_color, 'white', 0.7)",
-          "width": "=ring_width * 100 / ring_size",
-          "cap": "butt",
-          "visible": "=charging && ring_sweep > 0",
-          "opacity": "=1 - anim.grow * anim.grow"
          }
         ]
        },
@@ -360,12 +294,6 @@
           "follow": "=ring_value",
           "duration": 600
          },
-         "grow": {
-          "from": 0,
-          "to": 1,
-          "period": 2000,
-          "while": "=charging"
-         },
          "pulse": {
           "wave": true,
           "min": 0,
@@ -396,32 +324,6 @@
           "width": "=ring_width * 100 / ring_size",
           "cap": "round",
           "opacity": "=charging ? 0.55 + 0.45 * anim.pulse : 1"
-         },
-         {
-          "type": "arc",
-          "cx": 50,
-          "cy": 50,
-          "r": "=50 - ring_width * 50 / ring_size",
-          "start": "=-90 + 360 * ring_value",
-          "sweep": "=ring_sweep",
-          "stroke": "=ring_color",
-          "width": "=ring_width * 100 / ring_size",
-          "cap": "butt",
-          "visible": "=charging && ring_sweep > 0",
-          "opacity": "=0.15 + 0.5 * anim.pulse"
-         },
-         {
-          "type": "arc",
-          "cx": 50,
-          "cy": 50,
-          "r": "=50 - ring_width * 50 / ring_size",
-          "start": "=-90 + 360 * ring_value",
-          "sweep": "=ring_sweep * anim.grow",
-          "stroke": "=mix(ring_color, 'white', 0.7)",
-          "width": "=ring_width * 100 / ring_size",
-          "cap": "butt",
-          "visible": "=charging && ring_sweep > 0",
-          "opacity": "=1 - anim.grow * anim.grow"
          }
         ]
        },

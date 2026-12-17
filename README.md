@@ -37,7 +37,7 @@ The tile is the ring, its percentage and the vehicle name.
 | Green | 50% or more |
 | Amber | 10% to 49% |
 | Red | Under 10% |
-| Animated | Charging. Idle cards draw no frames. |
+| Breathing | Charging. Idle cards draw no frames. |
 
 Tap the tile for the popup:
 

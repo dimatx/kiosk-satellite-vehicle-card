@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- While charging, only the filled ring breathes. The light that grew from the current level toward the charge limit is gone: it read as a blink to a target rather than as charging.
+
 ## 0.2.3
 
 - README rewritten for clarity.

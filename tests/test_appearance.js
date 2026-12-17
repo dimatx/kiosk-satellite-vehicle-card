@@ -186,42 +186,20 @@ test("time left to charge can be a timestamp or a number of hours, minutes or se
   assert.equal(eta("unknown"), "");
 });
 
-test("while charging, a light grows from the end of the level toward the charge limit", () => {
-  const charging = { "sensor.car_charging": { state: "charging", attributes: {} } };
-  const at = (changes, overrides = {}) => face({ ...charging, ...changes }, overrides);
-  // 75% charging to\u00a080%: the last 5% of the ring, 18 degrees.
-  assert.equal(at({}).charge_target, 80);
-  assert.equal(at({}).ring_sweep, 18);
-  // With no limit it heads for full.
-  assert.equal(at({}, { charge_limit: "" }).charge_target, 100);
-  assert.equal(at({}, { charge_limit: "" }).ring_sweep, 90);
-  // A limit at or below the level leaves nothing to grow into.
-  assert.equal(at({ "number.car_limit": { state: "60", attributes: {} } }).ring_sweep, 0);
-  assert.equal(face({}, {}).ring_sweep, 18);
-
+test("while charging, the filled ring breathes and nothing else moves", () => {
   const ring = blocks(summary).find((b) => b.type === "vector");
-  const [track, level, zone, glow] = ring.ops;
-  assert.equal(evaluate(zone.visible, at({})), true);
-  assert.equal(evaluate(zone.visible, face()), false);
-  assert.equal(evaluate(zone.visible, at({ "number.car_limit": { state: "60", attributes: {} } })), false);
-  // Every moving channel but the level's easing runs only while charging, so an idle card draws no frames.
-  assert.equal(ring.channels.grow.while, "=charging");
+  const [track, level] = ring.ops;
+  assert.equal(ring.ops.length, 2);
+  // The only looping channel is gated by charging, so an idle card draws no frames.
   assert.equal(ring.channels.pulse.while, "=charging");
   assert.equal(ring.channels.pulse.wave, true);
+  assert.equal(ring.channels.grow, undefined);
   assert.equal(ring.channels.level.follow, "=ring_value");
-  // The filled ring breathes only while charging and is steady otherwise.
   assert.equal(level.sweep, "=360 * anim.level");
-  assert.equal(evaluate(level.opacity, { ...at({}), anim: { pulse: 0 } }), 0.55);
-  assert.equal(evaluate(level.opacity, { ...at({}), anim: { pulse: 1 } }), 1);
+  assert.equal(evaluate(level.opacity, { ...face({ "sensor.car_charging": { state: "charging", attributes: {} } }), anim: { pulse: 0 } }), 0.55);
+  assert.equal(evaluate(level.opacity, { ...face({ "sensor.car_charging": { state: "charging", attributes: {} } }), anim: { pulse: 1 } }), 1);
   assert.equal(evaluate(level.opacity, { ...face(), anim: { pulse: 0 } }), 1);
   assert.equal(track.sweep, 360);
-  // The stretch to the limit breathes, and a light fills it from the end of the level.
-  assert.equal(zone.start, "=-90 + 360 * ring_value");
-  assert.equal(zone.sweep, "=ring_sweep");
-  assert.equal(zone.opacity, "=0.15 + 0.5 * anim.pulse");
-  assert.equal(glow.start, "=-90 + 360 * ring_value");
-  assert.equal(glow.sweep, "=ring_sweep * anim.grow");
-  assert.equal(glow.opacity, "=1 - anim.grow * anim.grow");
 });
 
 test("the ring is green from 50%, amber from 10% and red below, charging or not", () => {

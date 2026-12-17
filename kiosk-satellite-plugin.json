@@ -4,7 +4,7 @@
   "id": "ks-vehicle-card",
   "name": "Vehicle card",
   "icon": "icon.png",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.18",
   "description": "Battery, charging and controls for your Home Assistant car.",

@@ -48,8 +48,6 @@ COMMON_LETS = {
     "range_text": "=range_value == null ? '' : str(round(range_value)) + (range_unit == '' ? '' : ' ' + range_unit)",
     # Time left to charge: a timestamp, or a number of hours (minutes or seconds by its unit).
     "limit_pct": "=limit_id == '' ? null : num(state(limit_id))",
-    "charge_target": "=pct == null ? 0 : limit_pct == null ? 100 : clamp(limit_pct, pct, 100)",
-    "ring_sweep": "=pct == null ? 0 : 360 * (charge_target - pct) / 100",
     "eta_raw": "=eta_id == '' ? null : state(eta_id)",
     "eta_number": "=eta_raw == null ? null : num(eta_raw)",
     "eta_unit": "=eta_id == '' ? '' : lower(str(attr(eta_id, 'unit_of_measurement') ?? ''))",
@@ -221,9 +219,9 @@ def role_lets():
 def ring():
     """Battery ring with the percentage centered inside it.
 
-    The ring is one drawing so it can animate: while charging, the filled part breathes, the stretch
-    from the level to the charge limit breathes with it, and a bright light grows through that
-    stretch. All three channels run only while charging, so an idle card draws no frames.
+    The ring is one drawing so it can animate: while charging, the filled part, the ring that
+    reflects the current level, breathes. The pulse runs only while charging, so an idle card draws
+    no frames.
     """
     stroke = "=ring_width * 100 / ring_size"
     radius = "=50 - ring_width * 50 / ring_size"
@@ -238,7 +236,6 @@ def ring():
                 "view_box": [100, 100],
                 "channels": {
                     "level": {"follow": "=ring_value", "duration": 600},
-                    "grow": {"from": 0, "to": 1, "period": 2000, "while": "=charging"},
                     "pulse": {"wave": True, "min": 0, "max": 1, "period": 1600, "while": "=charging"},
                 },
                 "ops": [
@@ -247,13 +244,6 @@ def ring():
                     {"type": "arc", "cx": 50, "cy": 50, "r": radius, "start": -90, "sweep": "=360 * anim.level",
                      "stroke": "=ring_color", "width": stroke, "cap": "round",
                      "opacity": "=charging ? 0.55 + 0.45 * anim.pulse : 1"},
-                    {"type": "arc", "cx": 50, "cy": 50, "r": radius, "start": "=-90 + 360 * ring_value",
-                     "sweep": "=ring_sweep", "stroke": "=ring_color", "width": stroke, "cap": "butt",
-                     "visible": "=charging && ring_sweep > 0", "opacity": "=0.15 + 0.5 * anim.pulse"},
-                    {"type": "arc", "cx": 50, "cy": 50, "r": radius, "start": "=-90 + 360 * ring_value",
-                     "sweep": "=ring_sweep * anim.grow", "stroke": "=mix(ring_color, 'white', 0.7)",
-                     "width": stroke, "cap": "butt", "visible": "=charging && ring_sweep > 0",
-                     "opacity": "=1 - anim.grow * anim.grow"},
                 ],
             },
             {
