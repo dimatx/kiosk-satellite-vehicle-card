@@ -207,7 +207,7 @@ test("battery level and range show at a glance", () => {
   assert.equal(scope.configured, true);
   assert.equal(scope.battery_text, "75%");
   assert.equal(scope.ring_value, 0.75);
-  assert.equal(scope.ring_color, "#59aeae");
+  assert.equal(scope.ring_color, "muted");
   assert.equal(scope.range_text, "203 mi");
   assert.equal(scope.status_text, "Unplugged");
   assert.equal(scope.headline_text, "Unplugged");
@@ -224,8 +224,8 @@ test("charging shows the state and the time to full, falling back to range", () 
   const charging = face({ "sensor.car_charging": { state: "charging", attributes: {} } });
   assert.equal(charging.charging, true);
   assert.equal(charging.status_text, "Charging");
-  assert.equal(charging.status_color, "#4caf50");
-  assert.equal(charging.ring_color, "#4caf50");
+  assert.equal(charging.status_color, "primary");
+  assert.equal(charging.ring_color, "primary");
   assert.equal(charging.eta_text, "1 h 20 min");
   assert.equal(charging.detail_text, "Full in 1 h 20 min");
   assert.equal(charging.headline_text, "Charging");

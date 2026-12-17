@@ -37,9 +37,9 @@ COMMON_LETS = {
         " : charging_state == '' || charging_state == 'unknown' || charging_state == 'unavailable' ? ''"
         " : upper(slice(charging_state, 0, 1)) + slice(charging_state, 1)"
     ),
-    "status_color": f"=charging ? '{GREEN}' : charging_state == 'complete' ? '{TEAL}' : skin.muted",
-    "ring_color": f"=charging ? '{GREEN}' : pct != null && pct <= 10 ? '{RED}'"
-                  f" : pct != null && pct <= 20 ? '{AMBER}' : pct != null ? '{TEAL}' : skin.muted",
+    "status_color": "=charging ? skin.primary : charging_state == 'complete' ? skin.text : skin.muted",
+ "ring_color": "=charging ? skin.primary : pct != null && pct <= 10 ? skin.amber : pct != null && pct <= 20 ? skin.teal : pct != null ? skin.muted : skin.muted",
+ "ring_color": "=charging ? skin.primary : pct != null && pct <= 10 ? skin.amber : pct != null && pct <= 20 ? skin.teal : pct != null ? skin.muted : skin.muted",
     "range_value": "=range_id == '' ? null : num(state(range_id))",
     "range_unit": "=range_id == '' ? '' : (attr(range_id, 'unit_of_measurement') ?? '')",
     "range_text": "=range_value == null ? '' : str(round(range_value)) + (range_unit == '' ? '' : ' ' + range_unit)",
