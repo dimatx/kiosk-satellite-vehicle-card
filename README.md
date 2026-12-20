@@ -103,6 +103,7 @@ Private by design: your kiosk's Home Assistant connection reads entities and, af
 - [Door card](https://github.com/dimatx/kiosk-satellite-door-card) — door and lock status at a glance
 - [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance
 - [Battery card](https://github.com/dimatx/kiosk-satellite-battery-card) — low and critical batteries at a glance
+- [Days until card](https://github.com/dimatx/ks-days-until-card) — countdown to your next event
 
 ## License
 
