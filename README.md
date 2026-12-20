@@ -5,6 +5,7 @@
 </p>
 
 **Your car's battery and controls, always in view.**
+
 A battery ring on the tile, and a popup with the trip, charging and controls, so you never open another app. Works with any car Home Assistant can see. **Requires Kiosk Satellite 2026.12.18 or newer.**
 
 ## Highlights
@@ -51,7 +52,7 @@ Tap the tile for the popup:
 
 The popup shows only what you set up. Every action asks for confirmation except the steppers.
 
-## Settings
+### Settings
 
 | Setting | Example | What it does |
 | --- | --- | --- |
@@ -88,11 +89,10 @@ Private by design: your kiosk's Home Assistant connection reads entities and, af
 
 ## Development
 
-- Edit `tools/make_templates.py`, not the JSON it writes, then run `python tools/make_templates.py`.
-- Build a ZIP: `python tools/build.py <path-to-this-repo>` from the [plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins).
-- Test: set `KS_PLUGIN_SDK` to the SDK checkout, then `python tests/test_package.py`, `python tests/test_templates.py` and `node --test tests/test_appearance.js`.
-- Release: publish a stable `vX.Y.Z` release; the **Release** workflow attaches the manifest, ZIP and checksum.
-- Bugs and help: [Issues](https://github.com/dimatx/kiosk-satellite-vehicle-card/issues). See the [changelog](CHANGELOG.md) and the [handoff notes](docs/HANDOFF.md).
+- **Test:** set `KS_PLUGIN_SDK` to the [plugin SDK](https://github.com/jxlarrea/kiosk-satellite-plugins) checkout, then run `python tests/test_package.py`, `python tests/test_templates.py` and `node --test tests/test_appearance.js`.
+- **Build:** edit `tools/make_templates.py`, not the JSON it writes, and run it. Then `python tools/build.py <path-to-this-repo>` from the SDK.
+- **Release:** publish a `vX.Y.Z` release and the **Release** workflow attaches the assets. Never upload them by hand.
+- **More:** [changelog](CHANGELOG.md), [handoff notes](docs/HANDOFF.md) and [Issues](https://github.com/dimatx/kiosk-satellite-vehicle-card/issues).
 
 ## More Kiosk Satellite plugins
 
