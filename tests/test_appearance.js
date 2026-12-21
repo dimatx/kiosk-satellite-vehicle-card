@@ -186,20 +186,25 @@ test("time left to charge can be a timestamp or a number of hours, minutes or se
   assert.equal(eta("unknown"), "");
 });
 
-test("while charging, the filled ring breathes and nothing else moves", () => {
+test("charging shows a static bolt badge; nothing loops, so the card draws no frames", () => {
   const ring = blocks(summary).find((b) => b.type === "vector");
   const [track, level] = ring.ops;
   assert.equal(ring.ops.length, 2);
-  // The only looping channel is gated by charging, so an idle card draws no frames.
-  assert.equal(ring.channels.pulse.while, "=charging");
-  assert.equal(ring.channels.pulse.wave, true);
-  assert.equal(ring.channels.grow, undefined);
+  // Only the level eases to a new value; no channel runs on its own.
+  assert.deepEqual(Object.keys(ring.channels), ["level"]);
   assert.equal(ring.channels.level.follow, "=ring_value");
+  assert.equal(JSON.stringify(summary).includes('"while"'), false);
+  assert.equal(JSON.stringify(popup).includes('"while"'), false);
   assert.equal(level.sweep, "=360 * anim.level");
-  assert.equal(evaluate(level.opacity, { ...face({ "sensor.car_charging": { state: "charging", attributes: {} } }), anim: { pulse: 0 } }), 0.55);
-  assert.equal(evaluate(level.opacity, { ...face({ "sensor.car_charging": { state: "charging", attributes: {} } }), anim: { pulse: 1 } }), 1);
-  assert.equal(evaluate(level.opacity, { ...face(), anim: { pulse: 0 } }), 1);
+  assert.equal(level.opacity, undefined);
   assert.equal(track.sweep, 360);
+  for (const template of [summary, popup]) {
+    const badge = blocks(template).find((b) => b.type === "box" && b.child && b.child.icon === "mdi:lightning-bolt");
+    assert.ok(badge, "no charging badge");
+    assert.equal(badge.visible, "=charging");
+  }
+  assert.equal(face({ "sensor.car_charging": { state: "charging", attributes: {} } }).charging, true);
+  assert.equal(face().charging, false);
 });
 
 test("the ring is green from 50%, amber from 10% and red below, charging or not", () => {
@@ -214,7 +219,7 @@ test("the ring is green from 50%, amber from 10% and red below, charging or not"
     "sensor.car_battery": { state: "8", attributes: { unit_of_measurement: "%" } },
     "sensor.car_charging": { state: "charging", attributes: {} },
   });
-  // Charging does not change the color; the comet shows it.
+  // Charging does not change the color; the bolt badge shows it.
   assert.equal(lowCharging.ring_color, "red");
   assert.equal(lowCharging.ring_value, 0.08);
   const missing = face({ "sensor.car_battery": { state: "unavailable", attributes: {} } });

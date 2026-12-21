@@ -35,7 +35,7 @@ A [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) card with a bat
 ## Features
 
 - **Know the charge at a glance.** The ring turns green, amber or red with the battery level.
-- **See charging live.** The ring animates while charging, and idle cards draw no frames.
+- **See charging at a glance.** A lightning bolt sits on the ring while the car charges.
 - **Control from the kiosk.** Lock, climate, charging and steppers sit in one popup, and every action asks you to confirm except the steppers.
 - **Set up only what your car has.** A blank role hides its control.
 
@@ -50,7 +50,7 @@ Also built in:
 <summary><b>Every feature in detail</b></summary>
 
 - **Battery ring.** The tile shows the ring, its percentage and the vehicle name, colored by level.
-- **Idle-friendly animation.** The ring breathes while charging; idle cards draw no frames.
+- **Light on slow kiosks.** Nothing on the card loops, so it draws no frames while it sits still, charging or not.
 - **Summary line.** The trip while driving, otherwise a notable status such as **Charge complete** or **No power** with the time left.
 - **Control tiles.** Lock, frunk, trunk, flash and honk. Open frunk and trunk tiles turn amber.
 - **Charging toggle** with a live line of power, rate, energy added, voltage and current.
@@ -82,7 +82,7 @@ The tile is the ring, its percentage and the vehicle name.
 | Green | 50% or more |
 | Amber | 10% to 49% |
 | Red | Under 10% |
-| Breathing | Charging. Idle cards draw no frames. |
+| Lightning bolt on the ring | Charging. |
 
 Tap the tile for the popup:
 
@@ -117,7 +117,7 @@ The ring scales with the card. Use **Size** in the editor to adjust.
 | **Vehicle name** | `Car` | Shown on the tile and in confirmations. Defaults to **Vehicle**. |
 | **Battery level** | `sensor.car_battery_level` | The ring and percentage. A `sensor` or `number` in %. |
 | **Range** | `sensor.car_battery_range` | Reserved. |
-| **Charging state** | `sensor.car_charging` | Drives the charging animation. Understands `starting`, `charging`, `stopped`, `complete`, `disconnected` and `no_power`, plus `on` and `off`. |
+| **Charging state** | `sensor.car_charging` | Shows the lightning bolt. Understands `starting`, `charging`, `stopped`, `complete`, `disconnected` and `no_power`, plus `on` and `off`. |
 | **Time to full charge** | `sensor.car_time_to_full_charge` | A timestamp, or hours (minutes or seconds by unit). Reads **1 h 20 min to 80%** with a charge limit, otherwise **Full in 1 h 20 min**. Hidden when not charging. |
 | **Trip or arrival** | `sensor.car_arrival_eta` | The summary while driving. Text shows as is, such as `Home 6:42 PM`; a timestamp or minutes becomes **Arrives in 14 min**. `unknown`, `unavailable`, `none`, `No ETA` and `N/A` mean no trip. |
 | **Location** | `device_tracker.car` | Optional. The trip shows only while the car is not `home`. A charging car is never driving. |

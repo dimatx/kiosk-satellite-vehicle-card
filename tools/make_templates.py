@@ -83,6 +83,7 @@ RING_LETS = {
     "ring_size": "=size.disc * 2.2",
     "ring_text_size": "=max(ring_size * (inline ? 0.3 : columns >= 5 ? 0.27 : 0.19), 9)",
     "ring_width": "=ring_size >= 56 ? 5 : 4",
+    "badge_size": "=max(ring_size * 0.36, 12)",
     "micro": "=false",
     "inline": "=false",
 }
@@ -219,9 +220,9 @@ def role_lets():
 def ring():
     """Battery ring with the percentage centered inside it.
 
-    The ring is one drawing so it can animate: while charging, the filled part, the ring that
-    reflects the current level, breathes. The pulse runs only while charging, so an idle card draws
-    no frames.
+    While charging, a lightning-bolt badge sits on the ring's lower-right edge. Nothing loops: a
+    looping animation makes Kiosk Satellite redraw the whole screen on every frame, which on slow
+    kiosks starves taps for as long as the car charges. The ring only eases to a new level.
     """
     stroke = "=ring_width * 100 / ring_size"
     radius = "=50 - ring_width * 50 / ring_size"
@@ -236,14 +237,12 @@ def ring():
                 "view_box": [100, 100],
                 "channels": {
                     "level": {"follow": "=ring_value", "duration": 600},
-                    "pulse": {"wave": True, "min": 0, "max": 1, "period": 1600, "while": "=charging"},
                 },
                 "ops": [
                     {"type": "arc", "cx": 50, "cy": 50, "r": radius, "start": -90, "sweep": 360,
                      "stroke": "=alpha(skin.muted, 0.22)", "width": stroke},
                     {"type": "arc", "cx": 50, "cy": 50, "r": radius, "start": -90, "sweep": "=360 * anim.level",
-                     "stroke": "=ring_color", "width": stroke, "cap": "round",
-                     "opacity": "=charging ? 0.55 + 0.45 * anim.pulse : 1"},
+                     "stroke": "=ring_color", "width": stroke, "cap": "round"},
                 ],
             },
             {
@@ -259,6 +258,19 @@ def ring():
                     "color": "=ring_color",
                     "max_lines": 1,
                 },
+            },
+            {
+                # The badge's card-colored disc cuts the ring so the bolt reads at any ring color.
+                "type": "box",
+                "visible": "=charging",
+                "position": {"right": 0, "bottom": 0},
+                "width": "=badge_size",
+                "height": "=badge_size",
+                "radius": "=badge_size / 2",
+                "fill": "=skin.card",
+                "align": "center",
+                "child": {"type": "icon", "icon": "mdi:lightning-bolt", "size": "=badge_size * 0.78",
+                          "color": "green"},
             },
         ],
     }

@@ -13,7 +13,7 @@ Written for whoever picks this up next (human or AI). The todo card (`../kiosk-s
 
 - **Files-only plugin.** No `entryClass`, no plugin-level settings, no commands; capability is `dashboard.card`. Needs KS `2026.12.18` (`minAppVersion`).
 - **Templates read plain entities** with `state(id)` / `attr(id, name)`. `tools/make_templates.py` generates `assets/cards/vehicle.json` (tile) and `vehicle-details.json` (popup). **Edit the script, not the JSON**; `tests/test_templates.py` checks the files match. Lets run in order, so a let must come after what it reads (the width lets come first in the tile).
-- **The tile says only the name and the percentage.** Charging is the ring's animation (a vector drawing with `grow` and `pulse` channels gated by `while: =charging`), never a word. The ring color is the level: green from 50, amber from 10, red below. Colors are Home Assistant color names or skin tokens, never hex.
+- **The tile says only the name and the percentage.** Charging is a static `mdi:lightning-bolt` badge on the ring's lower-right edge (`visible: =charging`), never a word. **Never add a looping channel** (`wave`/`while`): Kiosk Satellite then redraws the whole screen every frame, and on a ThinkSmart a charging car made Home take ~5 s to open (0.2.5). The ring color is the level: green from 50, amber from 10, red below. Colors are Home Assistant color names or skin tokens, never hex.
 - **Width tiers** come from `config.grid_options.columns`/`rows` (a card cannot read its pixel width): ring beside the name from 5 columns, over the name at 3-4, ring alone at 2, bare at 1, and `rows == 1` is a compact line. All layouts are the same height whatever the car does, so the root box is centered and neighbouring rings line up.
 - **The popup** uses the skin's own `toggle` for charging and climate, steppers (minus, value, plus) for the climate target and the charge limit and current, and tiles for lock, frunk, trunk, flash and honk. **Every action asks for confirmation** except the steppers. Actions are static services (`switch.toggle`, `climate.toggle`, `lock.lock`, `cover.open_cover`, `button.press`, `number.set_value`, `climate.set_temperature`); two-state controls switch by `visible`.
 - **Trip and location.** `Trip or arrival` shows the sensor's text as it is, or "Arrives in X" from a timestamp or minutes; `Location` hides it while the car is `home`; a charging car is never driving. Time to full can be a timestamp or hours (`min`/`s` by unit) and reads "1 h 20 min to 80%" with a charge limit.
@@ -49,7 +49,7 @@ python tests/test_package.py; python tests/test_templates.py; node --test tests/
 
 ## Open items
 
-- Not verified on the wall: taps on the toggles, tiles and steppers, the confirmation dialogs, and the charging animation in motion (only stills were checked).
+- Not verified on the wall: taps on the toggles, tiles and steppers, and the confirmation dialogs.
 - Climate units: Some cars report climate attributes in Fahrenheit. The stepper sends values in the entity's own unit; confirm on a real car.
 - Driving state: only the idle value of a trip sensor was seen; try a real trip.
 - Ideas: show the range somewhere or drop the setting, TPMS and odometer rows, an optional car image.

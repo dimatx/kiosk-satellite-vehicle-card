@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- Charging is a lightning-bolt badge on the ring instead of a breathing ring. The looping animation made Kiosk Satellite redraw the whole screen about 30 times a second for as long as the car charged; on a ThinkSmart that took Home from under a second to about 5 seconds to open and made every tap lag. The card now draws nothing while it sits still.
+
 ## 0.2.4
 
 - While charging, only the filled ring breathes. The light that grew from the current level toward the charge limit is gone: it read as a blink to a target rather than as charging.

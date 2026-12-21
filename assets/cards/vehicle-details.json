@@ -44,6 +44,7 @@
   "ring_size": "=size.disc * 1.8",
   "ring_text_size": "=size.state * 0.95",
   "ring_width": "=ring_size >= 56 ? 5 : 4",
+  "badge_size": "=max(ring_size * 0.36, 12)",
   "micro": "=false",
   "inline": "=false",
   "charge_switch_id": "=config.charge_switch ?? ''",
@@ -202,13 +203,6 @@
             "level": {
              "follow": "=ring_value",
              "duration": 600
-            },
-            "pulse": {
-             "wave": true,
-             "min": 0,
-             "max": 1,
-             "period": 1600,
-             "while": "=charging"
             }
            },
            "ops": [
@@ -231,8 +225,7 @@
              "sweep": "=360 * anim.level",
              "stroke": "=ring_color",
              "width": "=ring_width * 100 / ring_size",
-             "cap": "round",
-             "opacity": "=charging ? 0.55 + 0.45 * anim.pulse : 1"
+             "cap": "round"
             }
            ]
           },
@@ -253,6 +246,25 @@
             "weight": "semibold",
             "color": "=ring_color",
             "max_lines": 1
+           }
+          },
+          {
+           "type": "box",
+           "visible": "=charging",
+           "position": {
+            "right": 0,
+            "bottom": 0
+           },
+           "width": "=badge_size",
+           "height": "=badge_size",
+           "radius": "=badge_size / 2",
+           "fill": "=skin.card",
+           "align": "center",
+           "child": {
+            "type": "icon",
+            "icon": "mdi:lightning-bolt",
+            "size": "=badge_size * 0.78",
+            "color": "green"
            }
           }
          ]

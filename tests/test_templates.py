@@ -39,9 +39,11 @@ class TemplatesTest(unittest.TestCase):
             # The expression language has no map literals; a `?? {}` default fails to parse.
             self.assertNotIn("?? {}", text)
             self.assertNotIn("ks://plugin/", text)
-        # The ring animates only while charging: its channel is gated so an idle card draws no frames.
+        # Nothing loops: a looping channel redraws the whole kiosk screen every frame.
         for template in (summary, popup):
-            self.assertIn('"while": "=charging"', json.dumps(template))
+            self.assertNotIn('"while"', json.dumps(template))
+            self.assertNotIn('"wave"', json.dumps(template))
+            self.assertIn('"mdi:lightning-bolt"', json.dumps(template))
         # The tile is read-only; its tap opens the popup.
         self.assertNotIn('"tap"', json.dumps(summary))
         self.assertNotIn('"hold"', json.dumps(summary))
